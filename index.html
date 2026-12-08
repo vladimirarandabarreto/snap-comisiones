@@ -469,15 +469,27 @@
       color: #FFFFFF;
     }
 
+    .btn-navy:hover {
+      background: var(--snap-navy-soft);
+    }
+
     .btn-whatsapp {
       background: var(--whatsapp);
       color: #FFFFFF;
     }
 
+    .btn-whatsapp:hover {
+      background: #15803D;
+    }
+
     .btn-light {
-      background: #EEF4FD;
+      background: #F1F5F9;
       color: var(--snap-navy);
-      border: 1px solid #D3E1F7;
+      border: 1px solid #DCE7F7;
+    }
+
+    .btn-light:hover {
+      background: #E2E8F0;
     }
 
     .btn-danger-soft {
@@ -486,16 +498,65 @@
       border: 1px solid #FECACA;
     }
 
+    .btn-danger-soft:hover {
+      background: #FEE2E2;
+    }
+
     .btn-warning-soft {
       background: var(--warning-bg);
       color: #B45309;
       border: 1px solid #FDE68A;
     }
 
+    .btn-warning-soft:hover {
+      background: #FEF3C7;
+    }
+
     .btn-success-soft {
       background: var(--success-bg);
       color: var(--success);
       border: 1px solid #A7F3D0;
+    }
+
+    .btn-success-soft:hover {
+      background: #D1FAE5;
+    }
+
+    .btn-amber-soft {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+    }
+
+    .btn-amber-soft:hover {
+      background: #FDE68A;
+    }
+
+    .tardanza-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tardanza-chip {
+      border: 1.5px solid #CBD8EC;
+      background: #F8FAFC;
+      color: var(--snap-navy);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+
+    .tardanza-chip.active {
+      background: #FEF3C7;
+      border-color: #D97706;
+      color: #92400E;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.22);
     }
 
     .btn-sm {
@@ -873,7 +934,7 @@
         <div class="splash-progress-bar"></div>
       </div>
 
-      <button type="button" class="btn btn-turquoise" style="margin-top:4px; padding:10px 22px;" onclick="dismissWelcomeSplash()">
+      <button type="button" class="btn btn-turquoise" style="margin-top:4px; padding:10px 22px;" onclick="if(window.dismissWelcomeSplash){dismissWelcomeSplash();}else{document.getElementById('welcomeSplashOverlay').classList.add('hidden');}">
         Entrar a mi Cuenta →
       </button>
     </div>
@@ -895,15 +956,11 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">SNAP <span>DELIVERY</span></div>
+          <h1 class="brand-title">SNAP <span>DELIVERY</span></h1>
           <div class="brand-sub">Control de Comisiones y Liquidaciones • Huaraz</div>
-          <div style="margin-top:6px; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-            <span id="cloudStatusBadge" class="tag" style="background:rgba(255,255,255,0.16); color:#DBEAFE; font-size:0.7rem;">
-              🟢 Sistema Activo
-            </span>
-            <button type="button" id="btnInstallPwaHeader" class="tag" style="background:var(--snap-turquoise); color:var(--snap-navy); border:none; cursor:pointer; font-size:0.7rem; padding:4px 10px;" onclick="triggerPwaInstall()">
-              📲 Instalar App
-            </button>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:6px;">
+            <span id="cloudStatusBadge" class="tag" style="background:rgba(255,255,255,0.16); color:#DBEAFE; font-size:0.7rem;">🟡 Sincronizando nube...</span>
+            <button type="button" id="btnInstallPwaHeader" class="btn btn-turquoise btn-sm" style="min-height:28px; padding:3px 10px; font-size:0.72rem;" onclick="triggerPwaInstall()">📲 Instalar App</button>
           </div>
         </div>
       </div>
@@ -1054,7 +1111,7 @@
           <div class="kpi-val" id="kpiActiveDrivers">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Fecha Operativa</div>
+          <div class="kpi-label">Fecha Actual</div>
           <div class="kpi-val" id="kpiCurrentDate" style="font-size:1.05rem;">--</div>
         </div>
       </div>
@@ -1069,7 +1126,6 @@
         <div class="toolbar">
           <button type="button" class="btn btn-whatsapp" onclick="openShareGuideModal()">📲 Compartir Link WSP</button>
           <button type="button" class="btn btn-light" onclick="openStartDateModal()">📅 Inicio Operaciones: <span id="toolbarStartDateLabel">--</span></button>
-          <button type="button" class="btn btn-primary" onclick="simulateNextDay()">⏩ Simular / Adelantar Día</button>
           <button type="button" class="btn btn-whatsapp" onclick="copyFleetWhatsAppReport()">📋 Copiar Reporte Flota WSP</button>
           <button type="button" class="btn btn-navy" onclick="openModal('addDriverModal')">+ Agregar Motorizado</button>
           <button type="button" class="btn btn-light" onclick="openSettingsModal()">⚙️ Configuración y PIN</button>
@@ -1366,7 +1422,7 @@
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('settingsModal')">✕</button>
       </div>
       <form onsubmit="saveSettings(event)">
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="form-group">
             <label class="form-label">Tarifa Diaria (S/)</label>
             <input type="number" id="cfgDailyFee" class="input" step="0.50" min="0" required />
@@ -1375,9 +1431,17 @@
             <label class="form-label">Multa Lun–Jue (S/)</label>
             <input type="number" id="cfgFineWeekday" class="input" step="1" min="0" required />
           </div>
-          <div class="form-group">
+          <div class="form-group" style="grid-column: span 2;">
             <label class="form-label">Multa Vie–Dom (S/)</label>
             <input type="number" id="cfgFineWeekend" class="input" step="1" min="0" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tardanza Mín (S/)</label>
+            <input type="number" id="cfgTardanzaMin" class="input" step="0.50" min="1" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tardanza Máx (S/)</label>
+            <input type="number" id="cfgTardanzaMax" class="input" step="0.50" min="1" required />
           </div>
         </div>
 
@@ -1419,10 +1483,16 @@
         </div>
 
         <hr style="border:none; border-top:1px solid var(--border-soft); margin:14px 0 10px;" />
+        <div style="font-size:0.8rem; font-weight:900; color:var(--snap-navy); margin-bottom:8px;">📦 Código Fuente y Respaldos (GitHub / Nube)</div>
         <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="downloadStandaloneIndexHtml()">📥 Descargar index.html</button>
+          <button type="button" class="btn btn-turquoise btn-sm" onclick="copyFullHtmlCode()">📋 Copiar Código HTML</button>
           <button type="button" class="btn btn-light btn-sm" onclick="closeModal('settingsModal'); openCloudModal();">☁️ Nube</button>
           <button type="button" class="btn btn-light btn-sm" onclick="exportJsonBackup()">💾 Respaldo (.json)</button>
           <button type="button" class="btn btn-light btn-sm" onclick="triggerJsonRestore()">📂 Restaurar (.json)</button>
+        </div>
+        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:6px; line-height:1.4;">
+          💡 Si tu navegador móvil bloquea descargas locales, usa <strong>📋 Copiar Código HTML</strong> y pégalo directo en tu archivo <code>index.html</code> de GitHub.
         </div>
       </form>
     </div>
@@ -1520,22 +1590,74 @@
 
   <!-- 14. MODAL INSTRUCCIONES INSTALAR APP EN CELULAR -->
   <div id="installHelpModal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:420px;">
+    <div class="modal-box" style="max-width:440px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="font-size:1.05rem; font-weight:900;">📲 Instalar SNAP Comisiones en tu Celular</h3>
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('installHelpModal')">✕</button>
       </div>
-      <div style="font-size:0.84rem; color:var(--text-main); line-height:1.55; display:flex; flex-direction:column; gap:10px;">
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px; line-height:1.45;">
+        En páginas alojadas en GitHub Pages sin archivo manifest externo, el navegador no siempre muestra el aviso automático de instalación. Puedes instalarla en <strong>2 toques</strong> abriendo el enlace oficial en Chrome o Safari:
+      </p>
+
+      <div style="background:#EEF5FF; border:1.5px solid #B6D4FF; border-radius:12px; padding:10px 12px; margin-bottom:12px;">
+        <div style="font-size:0.72rem; font-weight:800; color:var(--snap-navy); margin-bottom:4px;">🔗 Enlace Oficial SNAP DELIVERY:</div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <input type="text" id="installOfficialUrlInput" class="input" style="font-size:0.76rem; padding:8px 10px;" readonly value="https://vladimirarandabarreto.github.io/snap-comisiones/" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="copyOfficialInstallUrl(this)">📋 Copiar</button>
+        </div>
+      </div>
+
+      <div style="font-size:0.83rem; color:var(--text-main); line-height:1.5; display:flex; flex-direction:column; gap:10px;">
         <div style="background:#F0F7FF; border:1px solid #BFD8FF; border-radius:12px; padding:10px 12px;">
-          <strong>🤖 En Android (Chrome):</strong><br/>
-          Toca los <strong>3 puntos (⋮)</strong> arriba a la derecha y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.
+          <strong>🤖 1. En Android (Google Chrome):</strong><br/>
+          Abre el enlace en Chrome → toca los <strong>3 puntos (⋮)</strong> arriba a la derecha → <strong>"Agregar a la pantalla principal"</strong> (o <strong>"Instalar aplicación"</strong>) → <strong>"Agregar"</strong>.
         </div>
         <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:10px 12px;">
-          <strong>🍎 En iPhone (Safari):</strong><br/>
-          Toca el botón <strong>Compartir (□↑)</strong> en la barra inferior y elige <strong>"Agregar a inicio"</strong>.
+          <strong>🍎 2. En iPhone (Safari):</strong><br/>
+          Abre el enlace en Safari → toca el botón <strong>Compartir (⬆️)</strong> en la barra inferior → <strong>"Agregar a inicio"</strong> → <strong>"Agregar"</strong>.
         </div>
       </div>
       <button type="button" class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="closeModal('installHelpModal')">Entendido</button>
+    </div>
+  </div>
+
+  <!-- 15. MODAL REGISTRAR MULTA POR TARDANZA (S/ 5.00 A S/ 10.00) -->
+  <div id="tardanzaModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:430px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:1.05rem; font-weight:900;">⏰ Registrar Multa por Tardanza</h3>
+        <button type="button" class="btn btn-light btn-sm" onclick="closeModal('tardanzaModal')">✕</button>
+      </div>
+      <form onsubmit="saveTardanzaFine(event)">
+        <input type="hidden" id="tardDrvId" />
+        <p id="tardDrvTitle" style="font-weight:900; color:var(--snap-blue); margin-bottom:10px;"></p>
+
+        <div class="form-group">
+          <label class="form-label" id="tardQuickRangeLabel">Selecciona monto rápido de multa (S/ 5.00 a S/ 10.00)</label>
+          <div id="tardQuickChips" class="tardanza-chip-grid"></div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="form-group">
+            <label class="form-label" for="tardAmountInput">Monto exacto (S/)</label>
+            <input type="number" id="tardAmountInput" class="input" step="0.50" min="5" max="10" value="5" oninput="syncTardanzaChipSelection()" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tardDateInput">Fecha de tardanza</label>
+            <input type="date" id="tardDateInput" class="input" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="tardNoteInput">Observación (opcional)</label>
+          <input type="text" id="tardNoteInput" class="input" placeholder="Ej. Llegada tarde al turno mañana" />
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('tardanzaModal')">Cancelar</button>
+          <button type="submit" class="btn btn-amber-soft" style="flex:1.5; font-weight:900;">⏰ Aplicar Multa Tardanza</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1802,6 +1924,8 @@
           dailyFee: 7,
           fineWeekday: 30,
           fineWeekend: 50,
+          tardanzaMin: 5,
+          tardanzaMax: 10,
           yapeNumber: '914 331 914',
           yapeHolder: 'GERALDINE AGUILAR OSORIO',
           logoUrl: '',
@@ -1842,6 +1966,12 @@
       if (!loaded.settings.publishedUrl) {
         loaded.settings.publishedUrl = 'https://vladimirarandabarreto.github.io/snap-comisiones/';
       }
+      if (typeof loaded.settings.tardanzaMin === 'undefined') {
+        loaded.settings.tardanzaMin = 5;
+      }
+      if (typeof loaded.settings.tardanzaMax === 'undefined') {
+        loaded.settings.tardanzaMax = 10;
+      }
       loaded.drivers.forEach((drv) => {
         if (typeof drv.active === 'undefined') drv.active = true;
         if (typeof drv.endDate === 'undefined') drv.endDate = '';
@@ -1850,119 +1980,152 @@
       const isFreshDefault = Number(loaded.updatedAt || 0) === 0;
       appState = loaded;
       recalculateDriverCodes();
-      syncDailyChargesUpTo(getTodayISO(), false, isFreshDefault);
-      saveState(false, isFreshDefault);
+      const todayISO = getTodayISO();
+      const hadFutureSimulation = clampFutureAutoChargesToToday(todayISO);
+      syncDailyChargesUpTo(todayISO, false, isFreshDefault && !hadFutureSimulation);
+      saveState(hadFutureSimulation, isFreshDefault && !hadFutureSimulation);
     }
 
-    function saveState(pushToCloud = true, keepZeroTimestamp = false) {
-      if (!appState) return;
-      recalculateDriverCodes();
-      if (!keepZeroTimestamp) {
-        appState.updatedAt = Date.now();
+    // Elimina cualquier cobro diario o descanso futuro que haya quedado de simulaciones previas
+    function clampFutureAutoChargesToToday(todayISO) {
+      if (!appState || !Array.isArray(appState.drivers)) return false;
+      let modified = false;
+
+      if (appState.lastSyncedDate && appState.lastSyncedDate > todayISO) {
+        appState.lastSyncedDate = todayISO;
+        modified = true;
       }
-      safeSetStorage(STORAGE_KEY, JSON.stringify(appState));
-      if (pushToCloud && !keepZeroTimestamp && !isApplyingRemoteUpdate && typeof cloudWriterFn === 'function') {
-        cloudWriterFn(appState);
-      }
+
+      appState.drivers.forEach((drv) => {
+        const beforeLen = (drv.transactions || []).length;
+        drv.transactions = (drv.transactions || []).filter(
+          (tx) => !(tx.date > todayISO && (tx.type === 'daily' || tx.type === 'rest'))
+        );
+        if (drv.transactions.length !== beforeLen) {
+          modified = true;
+        }
+      });
+
+      return modified;
     }
 
-    function syncDailyChargesUpTo(targetISO, notifyUser = false, keepZeroTimestamp = false) {
-      if (!appState || !appState.lastSyncedDate) return 0;
-      let cursor = appState.lastSyncedDate;
-      let daysGenerated = 0;
+    function syncDailyChargesUpTo(targetISO, shouldPersist = true, keepFreshTimestamp = false) {
+      if (!appState || !Array.isArray(appState.drivers)) return;
+      const startISO = (appState.settings && appState.settings.startDate) || addDaysISO(targetISO, -1);
+      let cursor = startISO;
+      let safety = 0;
 
-      while (cursor < targetISO && daysGenerated < 180) {
-        cursor = addDaysISO(cursor, 1);
+      while (cursor <= targetISO && safety < 180) {
         const dayOfWeek = parseLocalDate(cursor).getDay();
+        const dailyFee = Number(appState.settings.dailyFee || 7);
 
         appState.drivers.forEach((drv) => {
           if (drv.active === false) return;
-          if (drv.endDate && cursor > drv.endDate) return;
-
-          const alreadyHasDate = (drv.transactions || []).some(
-            (tx) => tx.date === cursor && (tx.type === 'daily' || tx.type === 'rest' || tx.type === 'absence')
+          if (!Array.isArray(drv.transactions)) drv.transactions = [];
+          const alreadyHasDate = drv.transactions.some(
+            (tx) => tx.date === cursor && (tx.type === 'daily' || tx.type === 'rest')
           );
           if (!alreadyHasDate) {
-            const isRest = Number(drv.restDay) === dayOfWeek;
-            drv.transactions.unshift({
+            const isRestDay = Number(drv.restDay) === dayOfWeek;
+            drv.transactions.push({
               id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
               date: cursor,
-              type: isRest ? 'rest' : 'daily',
-              title: isRest ? 'Día de descanso semanal' : 'Comisión diaria de operación',
-              amount: isRest ? 0 : Number(appState.settings.dailyFee || 7)
+              type: isRestDay ? 'rest' : 'daily',
+              title: isRestDay ? 'Día de descanso semanal' : 'Comisión diaria de operación',
+              amount: isRestDay ? 0 : dailyFee
             });
           }
         });
-        daysGenerated++;
+
+        cursor = addDaysISO(cursor, 1);
+        safety++;
       }
 
-      if (daysGenerated > 0) {
-        appState.lastSyncedDate = cursor;
-        saveState(!keepZeroTimestamp, keepZeroTimestamp);
-        if (notifyUser) {
-          showToast(`✅ Se generó el cobro diario hasta ${formatDisplayDate(cursor)}`);
-        }
+      appState.lastSyncedDate = targetISO;
+      if (shouldPersist) {
+        saveState(true, keepFreshTimestamp);
       }
-      return daysGenerated;
     }
 
     function rebuildDriverAutoCharges(drv) {
       if (!drv || !appState) return;
       const startISO = (appState.settings && appState.settings.startDate) || addDaysISO(getTodayISO(), -1);
       const today = getTodayISO();
-      const targetEnd = appState.lastSyncedDate && appState.lastSyncedDate > today ? appState.lastSyncedDate : today;
       const manualTxs = (drv.transactions || []).filter((tx) => tx.type !== 'daily' && tx.type !== 'rest');
       const rebuiltAuto = [];
       let cursor = startISO;
       let safety = 0;
-      const limitDate = drv.active === false && drv.endDate && drv.endDate < targetEnd ? drv.endDate : targetEnd;
+      const limitDate = drv.active === false && drv.endDate && drv.endDate < today ? drv.endDate : today;
 
       while (cursor <= limitDate && safety < 180) {
-        const hasAbsenceThatDay = manualTxs.some((tx) => tx.date === cursor && tx.type === 'absence');
-        if (!hasAbsenceThatDay) {
-          const dow = parseLocalDate(cursor).getDay();
-          const isRest = Number(drv.restDay) === dow;
-          rebuiltAuto.unshift({
-            id: 'tx_rec_' + cursor + '_' + drv.id + '_' + Math.random().toString(36).slice(2, 6),
-            date: cursor,
-            type: isRest ? 'rest' : 'daily',
-            title: isRest ? 'Día de descanso semanal' : 'Comisión diaria de operación',
-            amount: isRest ? 0 : Number(appState.settings.dailyFee || 7)
-          });
-        }
+        const dayOfWeek = parseLocalDate(cursor).getDay();
+        const isRestDay = Number(drv.restDay) === dayOfWeek;
+        const dailyFee = Number(appState.settings.dailyFee || 7);
+        rebuiltAuto.push({
+          id: 'tx_auto_' + drv.id + '_' + cursor.replace(/-/g, ''),
+          date: cursor,
+          type: isRestDay ? 'rest' : 'daily',
+          title: isRestDay ? 'Día de descanso semanal' : 'Comisión diaria de operación',
+          amount: isRestDay ? 0 : dailyFee
+        });
         cursor = addDaysISO(cursor, 1);
         safety++;
       }
 
-      drv.transactions = [...rebuiltAuto, ...manualTxs].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+      drv.transactions = [...manualTxs, ...rebuiltAuto];
     }
 
+    function saveState(pushToCloud = true, keepFreshTimestamp = false) {
+      if (!appState) return;
+      if (!keepFreshTimestamp) {
+        appState.updatedAt = Date.now();
+      }
+      safeSetStorage(STORAGE_KEY, JSON.stringify(appState));
+      if (pushToCloud && !isApplyingRemoteUpdate && typeof cloudWriterFn === 'function') {
+        try {
+          cloudWriterFn(appState);
+        } catch (e) {}
+      }
+    }
+
+    function computeDriverStats(drv) {
+      const txs = Array.isArray(drv.transactions) ? drv.transactions : [];
+      let totalCharges = 0;
+      let totalPayments = 0;
+      txs.forEach((tx) => {
+        const amt = Number(tx.amount || 0);
+        if (tx.type === 'payment') {
+          totalPayments += amt;
+        } else {
+          totalCharges += amt;
+        }
+      });
+      const balance = Math.max(0, Number((totalCharges - totalPayments).toFixed(2)));
+      return { totalCharges, totalPayments, balance };
+    }
+
+    /* =====================================================================
+       APARIENCIA Y DATOS YAPE / PLIN
+       ===================================================================== */
     function applyBrandAppearance() {
       if (!appState || !appState.settings) return;
       const logoContainer = document.getElementById('brandLogoContainer');
-      const yapeNumEl = document.getElementById('yapeDisplayNumber');
-      const yapeHolderEl = document.getElementById('yapeDisplayHolder');
-
+      const customLogoUrl = String(appState.settings.logoUrl || '').trim();
       if (logoContainer) {
-        const customLogo = String(appState.settings.logoUrl || '').trim();
-        if (customLogo) {
-          logoContainer.innerHTML = `<img src="${escapeHtml(customLogo)}" alt="Logo SNAP DELIVERY" onerror="this.parentElement.innerHTML = DEFAULT_SVG_LOGO;" />`;
+        if (customLogoUrl) {
+          logoContainer.innerHTML = `<img src="${escapeHtml(customLogoUrl)}" alt="Logo SNAP DELIVERY" onerror="this.parentElement.innerHTML = DEFAULT_SVG_LOGO;" />`;
         } else {
           logoContainer.innerHTML = DEFAULT_SVG_LOGO;
         }
       }
+      const yapeNumEl = document.getElementById('yapeDisplayNumber');
+      const yapeHolderEl = document.getElementById('yapeDisplayHolder');
       if (yapeNumEl) {
         yapeNumEl.textContent = appState.settings.yapeNumber || '914 331 914';
       }
       if (yapeHolderEl) {
         yapeHolderEl.textContent = appState.settings.yapeHolder || 'GERALDINE AGUILAR OSORIO';
       }
-    }
-
-    function simulateNextDay() {
-      const nextDay = addDaysISO(appState.lastSyncedDate || getTodayISO(), 1);
-      syncDailyChargesUpTo(nextDay, true);
-      renderAll();
     }
 
     function openStartDateModal() {
@@ -1992,40 +2155,12 @@
         return;
       }
 
-      const targetEnd = appState.lastSyncedDate && appState.lastSyncedDate > today ? appState.lastSyncedDate : today;
       appState.settings.startDate = newStart;
-
       appState.drivers.forEach((drv) => {
-        const manualTxs = (drv.transactions || []).filter(
-          (tx) => tx.type !== 'daily' && tx.type !== 'rest'
-        );
-
-        const rebuiltAuto = [];
-        let cursor = newStart;
-        let safety = 0;
-        const limitDate = drv.active === false && drv.endDate && drv.endDate < targetEnd ? drv.endDate : targetEnd;
-
-        while (cursor <= limitDate && safety < 180) {
-          const hasAbsenceThatDay = manualTxs.some((tx) => tx.date === cursor && tx.type === 'absence');
-          if (!hasAbsenceThatDay) {
-            const dow = parseLocalDate(cursor).getDay();
-            const isRest = Number(drv.restDay) === dow;
-            rebuiltAuto.unshift({
-              id: 'tx_rec_' + cursor + '_' + drv.id + '_' + Math.random().toString(36).slice(2, 6),
-              date: cursor,
-              type: isRest ? 'rest' : 'daily',
-              title: isRest ? 'Día de descanso semanal' : 'Comisión diaria de operación',
-              amount: isRest ? 0 : Number(appState.settings.dailyFee || 7)
-            });
-          }
-          cursor = addDaysISO(cursor, 1);
-          safety++;
-        }
-
-        drv.transactions = [...rebuiltAuto, ...manualTxs].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+        rebuildDriverAutoCharges(drv);
       });
 
-      appState.lastSyncedDate = targetEnd;
+      appState.lastSyncedDate = today;
       saveState(true);
       closeModal('startDateModal');
       renderAll();
@@ -2033,63 +2168,274 @@
     }
 
     /* =====================================================================
-       CÁLCULOS DE SALDO Y REGÍMENES
+       RENDERIZADO GENERAL (VISTA MOTORIZADO Y VISTA ADMINISTRACIÓN)
        ===================================================================== */
-    function getDriverBalance(drv) {
-      const total = (drv.transactions || []).reduce((acc, tx) => acc + Number(tx.amount || 0), 0);
-      return Math.max(0, Number(total.toFixed(2)));
+    function renderAll() {
+      applyBrandAppearance();
+      renderDriverSelectOptions();
+      renderSelectedDriverAccount();
+      renderAdminDashboard();
     }
 
-    function getRestLabel(restDay) {
-      const n = Number(restDay);
-      if (n === -1) return 'Sin descanso (7 días)';
-      return 'Descansa: ' + (DAY_NAMES[n] || 'Domingo');
+    function renderDriverSelectOptions() {
+      const selector = document.getElementById('driverSelector');
+      const filterText = String(document.getElementById('driverQuickFilter').value || '').toLowerCase().trim();
+      const previousSelected = selector.value || safeGetStorage(LAST_SELECTED_DRV_KEY) || '';
+
+      const filtered = appState.drivers.filter((drv) => {
+        const label = `#${drv.code} ${drv.name}`.toLowerCase();
+        return !filterText || label.includes(filterText);
+      });
+
+      selector.innerHTML = '';
+      if (filtered.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No se encontró ningún motorizado con ese nombre';
+        selector.appendChild(opt);
+        return;
+      }
+
+      filtered.forEach((drv) => {
+        const { balance } = computeDriverStats(drv);
+        const opt = document.createElement('option');
+        opt.value = drv.id;
+        const retiredTag = drv.active === false ? ' [Retirado]' : '';
+        opt.textContent = `#${drv.code} • ${drv.name}${retiredTag} (${formatMoney(balance)})`;
+        selector.appendChild(opt);
+      });
+
+      if (filtered.some((d) => d.id === previousSelected)) {
+        selector.value = previousSelected;
+      } else if (filtered.length > 0) {
+        selector.value = filtered[0].id;
+      }
+    }
+
+    function filterDriverOptions() {
+      renderDriverSelectOptions();
+      renderSelectedDriverAccount();
+    }
+
+    function onDriverSelectChange() {
+      const selector = document.getElementById('driverSelector');
+      if (selector && selector.value) {
+        safeSetStorage(LAST_SELECTED_DRV_KEY, selector.value);
+      }
+      renderSelectedDriverAccount();
+    }
+
+    function renderSelectedDriverAccount() {
+      const selector = document.getElementById('driverSelector');
+      const detailBox = document.getElementById('driverAccountDetail');
+      const historyBox = document.getElementById('driverTxHistory');
+      const drv = appState.drivers.find((d) => d.id === selector.value);
+
+      updateMotivationCard(drv);
+
+      if (!drv) {
+        detailBox.innerHTML = '<div class="balance-box">Selecciona un motorizado para visualizar su cuenta.</div>';
+        historyBox.innerHTML = '';
+        return;
+      }
+
+      const { totalCharges, totalPayments, balance } = computeDriverStats(drv);
+      const restLabel = Number(drv.restDay) === -1
+        ? 'Sin descanso (7 días laborables)'
+        : `Todos los ${DAY_NAMES[Number(drv.restDay)]}`;
+      const statusBadge = drv.active === false
+        ? `<span class="tag" style="background:#FEE2E2; color:#991B1B;">🚪 Retirado (${drv.endDate || 'Baja'})</span>`
+        : `<span class="tag" style="background:#DCFCE7; color:#15803D;">✅ Activo en Flota</span>`;
+
+      detailBox.innerHTML = `
+        <div class="balance-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.78rem; font-weight:800; color:var(--snap-navy);">SALDO PENDIENTE ACTUAL</span>
+            ${statusBadge}
+          </div>
+          <div class="balance-amount ${balance === 0 ? 'zero' : ''}">${formatMoney(balance)}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">
+            Total acumulado: <strong>${formatMoney(totalCharges)}</strong> • Abonado: <strong style="color:var(--success);">${formatMoney(totalPayments)}</strong>
+          </div>
+        </div>
+        <div class="info-box">
+          <div style="font-size:0.84rem; font-weight:900; color:var(--snap-navy);">📋 Condiciones de Unidad #${escapeHtml(drv.code)}</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">
+            • <strong>Descanso semanal:</strong> ${escapeHtml(restLabel)}<br/>
+            • <strong>Comisión diaria:</strong> ${formatMoney(appState.settings.dailyFee)} por día laborado<br/>
+            • <strong>Tardanza:</strong> ${formatMoney(appState.settings.tardanzaMin || 5)} a ${formatMoney(appState.settings.tardanzaMax || 10)}<br/>
+            • <strong>Falta sin aviso:</strong> ${formatMoney(appState.settings.fineWeekday)} (Lun–Jue) / ${formatMoney(appState.settings.fineWeekend)} (Vie–Dom)
+          </div>
+        </div>
+      `;
+
+      const sortedTxs = [...(drv.transactions || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (sortedTxs.length === 0) {
+        historyBox.innerHTML = '<div style="font-size:0.82rem; color:var(--text-muted); padding:10px;">Sin movimientos registrados aún.</div>';
+        return;
+      }
+
+      historyBox.innerHTML = sortedTxs.map((tx) => {
+        const amt = Number(tx.amount || 0);
+        let amtClass = 'tx-plus';
+        let sign = '+';
+        let badgeHtml = '';
+        if (tx.type === 'payment') {
+          amtClass = 'tx-minus';
+          sign = '-';
+          badgeHtml = '<span class="tag" style="background:#DCFCE7; color:#15803D; font-size:0.68rem;">✅ Pago</span>';
+        } else if (tx.type === 'rest' || amt === 0) {
+          amtClass = 'tx-zero';
+          sign = '';
+          badgeHtml = '<span class="tag" style="background:#E0F2FE; color:#0369A1; font-size:0.68rem;">😴 Descanso</span>';
+        } else if (tx.type === 'tardanza') {
+          badgeHtml = '<span class="tag" style="background:#FEF3C7; color:#92400E; font-size:0.68rem;">⏰ Tardanza</span>';
+        } else if (tx.type === 'fine') {
+          badgeHtml = '<span class="tag" style="background:#FEE2E2; color:#991B1B; font-size:0.68rem;">⚠️ Multa Falta</span>';
+        } else if (tx.type === 'restaurant') {
+          badgeHtml = '<span class="tag" style="background:#EDE9FE; color:#5B21B6; font-size:0.68rem;">🍽️ Com. Rest.</span>';
+        }
+
+        return `
+          <div class="tx-item">
+            <div>
+              <div class="tx-title">${escapeHtml(tx.title)} ${badgeHtml}</div>
+              <div class="tx-sub">${formatDisplayDate(tx.date)}${tx.note ? ' • ' + escapeHtml(tx.note) : ''}</div>
+            </div>
+            <div class="tx-amount ${amtClass}">${sign}${formatMoney(amt)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminDashboard() {
+      let totalDebt = 0;
+      let totalCollected = 0;
+      let activeCount = 0;
+
+      appState.drivers.forEach((drv) => {
+        const { totalPayments, balance } = computeDriverStats(drv);
+        totalDebt += balance;
+        totalCollected += totalPayments;
+        if (drv.active !== false) activeCount++;
+      });
+
+      document.getElementById('kpiTotalDebt').textContent = formatMoney(totalDebt);
+      document.getElementById('kpiTotalCollected').textContent = formatMoney(totalCollected);
+      document.getElementById('kpiActiveDrivers').textContent = `${activeCount} / ${appState.drivers.length}`;
+      document.getElementById('kpiCurrentDate').textContent = formatDisplayDate(getTodayISO());
+
+      const startLabel = document.getElementById('toolbarStartDateLabel');
+      if (startLabel) {
+        startLabel.textContent = (appState.settings && appState.settings.startDate) || '--';
+      }
+
+      filterAdminDrivers();
+    }
+
+    function filterAdminDrivers() {
+      const grid = document.getElementById('adminFleetGrid');
+      const query = String(document.getElementById('adminSearchInput').value || '').toLowerCase().trim();
+      const debtFilter = document.getElementById('adminDebtFilter').value;
+
+      const filtered = appState.drivers.filter((drv) => {
+        const { balance } = computeDriverStats(drv);
+        const matchesQuery = !query || `#${drv.code} ${drv.name} ${drv.phone || ''}`.toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+        if (debtFilter === 'debt') return balance > 0;
+        if (debtFilter === 'clear') return balance === 0;
+        if (debtFilter === 'retired') return drv.active === false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted); font-weight:700;">No hay motorizados que coincidan con el filtro actual.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((drv) => {
+        const { balance } = computeDriverStats(drv);
+        const restName = Number(drv.restDay) === -1 ? 'Sin descanso (7d)' : `Descanso: ${DAY_NAMES[Number(drv.restDay)]}`;
+        const retiredPill = drv.active === false
+          ? `<span class="tag" style="background:#FEE2E2; color:#991B1B; font-size:0.68rem;">Retirado</span>`
+          : '';
+        const phoneText = drv.phone ? `• 📱 ${escapeHtml(drv.phone)}` : '';
+
+        return `
+          <div class="driver-card" style="${drv.active === false ? 'opacity:0.84; background:#FAFAFA;' : ''}">
+            <div class="driver-card-top">
+              <div>
+                <div class="driver-name">#${escapeHtml(drv.code)} • ${escapeHtml(drv.name)} ${retiredPill}</div>
+                <div class="driver-meta">
+                  <span>🛌 ${escapeHtml(restName)}</span>
+                  <span>${phoneText}</span>
+                </div>
+              </div>
+              <div class="driver-debt-pill">
+                <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">SALDO</div>
+                <div class="driver-debt-num ${balance > 0 ? 'has-debt' : 'clear'}">${formatMoney(balance)}</div>
+              </div>
+            </div>
+
+            <div class="driver-actions-grid">
+              <button type="button" class="btn btn-amber-soft btn-sm" onclick="openTardanzaModal('${drv.id}')">⏰ Tardanza</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('${drv.id}')">⚠️ Falta</button>
+              <button type="button" class="btn btn-light btn-sm" onclick="openRestCommModal('${drv.id}')">🍽️ Rest.</button>
+              <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('${drv.id}')">💰 Liquidar</button>
+              <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('${drv.id}')">📜 Movs.</button>
+              <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('${drv.id}')">✏️ Editar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     /* =====================================================================
-       NAVEGACIÓN DE ROLES Y SEGURIDAD DE PIN
+       SEGURIDAD DE ROLES, PIN Y RECUPERACIÓN
        ===================================================================== */
     function switchRole(role) {
+      const driverTab = document.getElementById('tabDriverBtn');
+      const adminTab = document.getElementById('tabAdminBtn');
+      const motorizadoPanel = document.getElementById('motorizadoPanel');
+      const adminPanel = document.getElementById('adminPanel');
+
       if (role === 'driver') {
-        isAdminUnlocked = false;
-        document.getElementById('tabDriverBtn').classList.add('active');
-        document.getElementById('tabAdminBtn').classList.remove('active');
-        document.getElementById('motorizadoPanel').classList.remove('hidden');
-        document.getElementById('adminPanel').classList.add('hidden');
-        renderDriverView();
+        driverTab.classList.add('active');
+        adminTab.classList.remove('active');
+        motorizadoPanel.classList.remove('hidden');
+        adminPanel.classList.add('hidden');
+        renderSelectedDriverAccount();
         return;
       }
 
       if (role === 'admin') {
         if (isAdminUnlocked) {
-          document.getElementById('tabAdminBtn').classList.add('active');
-          document.getElementById('tabDriverBtn').classList.remove('active');
-          document.getElementById('adminPanel').classList.remove('hidden');
-          document.getElementById('motorizadoPanel').classList.add('hidden');
-          renderAdminView();
+          driverTab.classList.remove('active');
+          adminTab.classList.add('active');
+          motorizadoPanel.classList.add('hidden');
+          adminPanel.classList.remove('hidden');
+          renderAdminDashboard();
         } else {
           document.getElementById('adminPinInput').value = '';
-          document.getElementById('adminPinInput').type = 'password';
-          updateLockoutBanner();
           openModal('pinModal');
+          updateLockoutUI();
           setTimeout(() => document.getElementById('adminPinInput').focus(), 80);
         }
       }
     }
 
     function togglePinVisibility() {
-      const inp = document.getElementById('adminPinInput');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
+      const input = document.getElementById('adminPinInput');
+      input.type = input.type === 'password' ? 'text' : 'password';
     }
 
-    function updateLockoutBanner() {
+    function updateLockoutUI() {
       const notice = document.getElementById('pinLockoutNotice');
       const submitBtn = document.getElementById('btnSubmitPin');
       const now = Date.now();
-
       if (lockoutUntil > now) {
         const secs = Math.ceil((lockoutUntil - now) / 1000);
-        notice.textContent = `Demasiados intentos fallidos. Espera ${secs}s para volver a intentar.`;
+        notice.textContent = `⏳ Demasiados intentos fallidos. Espera ${secs}s para volver a intentar.`;
         notice.classList.remove('hidden');
         submitBtn.disabled = true;
       } else {
@@ -2104,30 +2450,31 @@
 
     function submitAdminPin(e) {
       e.preventDefault();
-      if (lockoutUntil > Date.now()) {
-        updateLockoutBanner();
+      if (Date.now() < lockoutUntil) {
+        updateLockoutUI();
         return;
       }
-
       const entered = String(document.getElementById('adminPinInput').value || '').trim();
-      const expected = String((appState && appState.settings && appState.settings.adminPin) || '1234').trim();
+      const expected = String((appState.settings && appState.settings.adminPin) || '1234').trim();
 
       if (entered === expected) {
         failedPinAttempts = 0;
         isAdminUnlocked = true;
         closeModal('pinModal');
         switchRole('admin');
-        showToast('🔓 Acceso de Administración concedido');
+        showToast('🔓 Sesión administrativa desbloqueada');
       } else {
         failedPinAttempts++;
         document.getElementById('adminPinInput').value = '';
         if (failedPinAttempts >= 5) {
           lockoutUntil = Date.now() + 30000;
           failedPinAttempts = 0;
-          updateLockoutBanner();
-          lockoutInterval = setInterval(updateLockoutBanner, 1000);
+          updateLockoutUI();
+          if (!lockoutInterval) {
+            lockoutInterval = setInterval(updateLockoutUI, 1000);
+          }
         } else {
-          showToast(`PIN incorrecto (${failedPinAttempts}/5 intentos)`, 'error');
+          showToast(`❌ PIN incorrecto (Intento ${failedPinAttempts}/5)`, 'error');
         }
       }
     }
@@ -2135,7 +2482,7 @@
     function lockAdmin() {
       isAdminUnlocked = false;
       switchRole('driver');
-      showToast('🔒 Sesión de administrador cerrada');
+      showToast('🔒 Sesión de administración cerrada');
     }
 
     function openRecoverPinModal() {
@@ -2149,252 +2496,24 @@
       e.preventDefault();
       const phone = String(document.getElementById('recoverPhoneInput').value || '').replace(/\D/g, '');
       const newPin = String(document.getElementById('recoverNewPinInput').value || '').trim();
-
       if (!AUTHORIZED_RECOVERY_PHONES.includes(phone)) {
-        showToast('Número no autorizado para recuperación', 'error');
+        showToast('❌ Número no autorizado para recuperación.', 'error');
         return;
       }
       if (newPin.length < 4) {
-        showToast('El PIN debe tener al menos 4 dígitos', 'error');
+        showToast('El nuevo PIN debe tener al menos 4 dígitos.', 'error');
         return;
       }
-
       appState.settings.adminPin = newPin;
       saveState(true);
       closeModal('recoverPinModal');
-      showToast('✅ PIN actualizado correctamente');
+      isAdminUnlocked = true;
+      switchRole('admin');
+      showToast('✅ Nuevo PIN guardado y acceso concedido');
     }
 
     /* =====================================================================
-       TARJETA YAPE / PLIN Y WHATSAPP
-       ===================================================================== */
-    function copyYapeNumber(btnEl) {
-      const rawNumber = String(appState.settings.yapeNumber || '914331914').replace(/\s+/g, '');
-      let copied = false;
-
-      try {
-        const tempInput = document.createElement('input');
-        tempInput.value = rawNumber;
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        tempInput.setSelectionRange(0, 99999);
-        copied = document.execCommand('copy');
-        document.body.removeChild(tempInput);
-      } catch (e) {}
-
-      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(rawNumber).catch(() => {});
-      }
-
-      if (btnEl) {
-        const originalText = btnEl.innerHTML;
-        btnEl.innerHTML = '✅ ¡Copiado!';
-        setTimeout(() => {
-          btnEl.innerHTML = originalText;
-        }, 2000);
-      }
-      showToast(`📋 Número ${rawNumber} copiado al portapapeles`);
-    }
-
-    function sendYapeReceiptWhatsApp() {
-      const sel = document.getElementById('driverSelector');
-      const selectedId = sel ? sel.value : '';
-      const drv = appState.drivers.find((d) => d.id === selectedId) || appState.drivers[0];
-      const yapeTarget = String(appState.settings.yapeNumber || '914331914').replace(/\D/g, '');
-      const waPhone = yapeTarget.startsWith('51') ? yapeTarget : '51' + yapeTarget;
-
-      let msg = 'Hola SNAP DELIVERY, adjunto mi captura de pago de comisión por Yape/Plin.';
-      if (drv) {
-        const debt = getDriverBalance(drv);
-        msg = `Hola SNAP DELIVERY, soy *${drv.name}* (Unidad #${drv.code}). Adjunto mi captura de pago por Yape/Plin correspondiente a mi saldo de *${formatMoney(debt)}*.`;
-      }
-      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-    }
-
-    /* =====================================================================
-       RENDERIZADO VISTA MOTORIZADO (SOLO LECTURA)
-       ===================================================================== */
-    function filterDriverOptions() {
-      const query = String(document.getElementById('driverQuickFilter').value || '').toLowerCase().trim();
-      const sel = document.getElementById('driverSelector');
-      const savedLastId = safeGetStorage(LAST_SELECTED_DRV_KEY);
-      const currentVal = sel.value || savedLastId;
-
-      const filtered = appState.drivers.filter((d) =>
-        d.name.toLowerCase().includes(query) || String(d.code).includes(query)
-      );
-
-      sel.innerHTML = filtered
-        .map((d) => `<option value="${d.id}">#${d.code} • ${escapeHtml(d.name)} (${formatMoney(getDriverBalance(d))})</option>`)
-        .join('');
-
-      if (filtered.some((d) => d.id === currentVal)) {
-        sel.value = currentVal;
-      }
-      renderDriverDetail();
-    }
-
-    function onDriverSelectChange() {
-      const sel = document.getElementById('driverSelector');
-      if (sel && sel.value) {
-        safeSetStorage(LAST_SELECTED_DRV_KEY, sel.value);
-      }
-      renderDriverDetail();
-    }
-
-    function renderDriverView() {
-      filterDriverOptions();
-    }
-
-    function renderDriverDetail() {
-      const sel = document.getElementById('driverSelector');
-      const detailBox = document.getElementById('driverAccountDetail');
-      const txListBox = document.getElementById('driverTxHistory');
-      const drv = appState.drivers.find((d) => d.id === sel.value) || appState.drivers[0];
-
-      updateMotivationCard(drv);
-
-      if (!drv) {
-        detailBox.innerHTML = '<p style="font-size:0.85rem; color:var(--text-muted);">No se encontró ningún motorizado.</p>';
-        txListBox.innerHTML = '';
-        return;
-      }
-
-      const debt = getDriverBalance(drv);
-      const isClear = debt <= 0;
-
-      detailBox.innerHTML = `
-        <div class="balance-box">
-          <div style="font-size:0.76rem; font-weight:800; color:var(--snap-navy); text-transform:uppercase;">Saldo Pendiente Actual</div>
-          <div class="balance-amount ${isClear ? 'zero' : ''}">${formatMoney(debt)}</div>
-          <div style="font-size:0.78rem; font-weight:700; color:${isClear ? 'var(--success)' : '#1E3A8A'};">
-            ${isClear ? '✅ ¡Estás al día con tus comisiones! Gracias por tu compromiso.' : '📌 Realiza tu Yape o Plin y envía tu captura arriba.'}
-          </div>
-        </div>
-        <div class="info-box">
-          <div style="font-size:0.95rem; font-weight:900; color:var(--snap-navy);">🛵 #${drv.code} • ${escapeHtml(drv.name)}</div>
-          <div style="font-size:0.8rem; color:var(--text-muted);">📅 <strong>Régimen:</strong> ${escapeHtml(getRestLabel(drv.restDay))}</div>
-          <div style="font-size:0.8rem; color:var(--text-muted);">🚀 <strong>Inicio cobros:</strong> ${formatDisplayDate(appState.settings.startDate || addDaysISO(getTodayISO(), -1))}</div>
-          <div style="font-size:0.8rem; color:var(--text-muted);">💵 <strong>Comisión diaria:</strong> ${formatMoney(appState.settings.dailyFee)} / día laborable ${drv.active === false ? '(Cuenta cerrada por salida)' : '(Suma diario)'}</div>
-          <div style="font-size:0.78rem; color:var(--text-muted);">⚠️ <strong>Multa falta:</strong> ${formatMoney(appState.settings.fineWeekday)} (Lun–Jue) • ${formatMoney(appState.settings.fineWeekend)} (Vie–Dom)</div>
-        </div>
-      `;
-
-      const txs = drv.transactions || [];
-      if (txs.length === 0) {
-        txListBox.innerHTML = '<p style="font-size:0.82rem; color:var(--text-muted);">Sin movimientos registrados.</p>';
-        return;
-      }
-
-      txListBox.innerHTML = txs
-        .map((tx) => {
-          const amt = Number(tx.amount || 0);
-          const cls = amt > 0 ? 'tx-plus' : amt < 0 ? 'tx-minus' : 'tx-zero';
-          const prefix = amt > 0 ? '+' : amt < 0 ? '-' : '';
-          return `
-            <div class="tx-item">
-              <div>
-                <div class="tx-title">${escapeHtml(tx.title)}</div>
-                <div class="tx-sub">${formatDisplayDate(tx.date)}</div>
-              </div>
-              <div class="tx-amount ${cls}">${prefix}${formatMoney(Math.abs(amt))}</div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    /* =====================================================================
-       RENDERIZADO VISTA ADMINISTRACIÓN
-       ===================================================================== */
-    function renderAdminView() {
-      let totalDebt = 0;
-      let totalCollected = 0;
-      let activeCount = 0;
-
-      appState.drivers.forEach((drv) => {
-        if (drv.active !== false) activeCount++;
-        totalDebt += getDriverBalance(drv);
-        (drv.transactions || []).forEach((tx) => {
-          if (Number(tx.amount) < 0) {
-            totalCollected += Math.abs(Number(tx.amount));
-          }
-        });
-      });
-
-      document.getElementById('kpiTotalDebt').textContent = formatMoney(totalDebt);
-      document.getElementById('kpiTotalCollected').textContent = formatMoney(totalCollected);
-      document.getElementById('kpiActiveDrivers').textContent = `${activeCount} / ${appState.drivers.length}`;
-      document.getElementById('kpiCurrentDate').textContent = formatDisplayDate(appState.lastSyncedDate || getTodayISO());
-
-      const startLabel = document.getElementById('toolbarStartDateLabel');
-      if (startLabel) {
-        startLabel.textContent = formatDisplayDate(appState.settings.startDate || addDaysISO(getTodayISO(), -1));
-      }
-
-      filterAdminDrivers();
-    }
-
-    function filterAdminDrivers() {
-      const search = String(document.getElementById('adminSearchInput').value || '').toLowerCase().trim();
-      const statusFilter = document.getElementById('adminDebtFilter').value;
-      const grid = document.getElementById('adminFleetGrid');
-
-      const list = appState.drivers.filter((drv) => {
-        const matchesName = drv.name.toLowerCase().includes(search) || String(drv.code).includes(search);
-        const debt = getDriverBalance(drv);
-        if (statusFilter === 'debt' && debt <= 0) return false;
-        if (statusFilter === 'clear' && debt > 0) return false;
-        if (statusFilter === 'retired' && drv.active !== false) return false;
-        return matchesName;
-      });
-
-      if (list.length === 0) {
-        grid.innerHTML = '<p style="font-size:0.85rem; color:var(--text-muted);">No hay motorizados que coincidan con el filtro.</p>';
-        return;
-      }
-
-      grid.innerHTML = list
-        .map((drv) => {
-          const debt = getDriverBalance(drv);
-          const hasDebt = debt > 0;
-          const isRetired = drv.active === false;
-          return `
-            <article class="driver-card" style="${isRetired ? 'opacity:0.85; border-style:dashed;' : ''}">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#${drv.code} • ${escapeHtml(drv.name)}</div>
-                  <div class="driver-meta">
-                    ${
-                      isRetired
-                        ? `<span class="tag" style="background:#FEE2E2; color:#991B1B;">🚪 Se fue (${formatDisplayDate(drv.endDate || getTodayISO())}) • No suma diario</span>`
-                        : `<span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 ${escapeHtml(getRestLabel(drv.restDay))}</span>`
-                    }
-                    ${drv.phone ? `<span>📱 ${escapeHtml(drv.phone)}</span>` : ''}
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num ${hasDebt ? 'has-debt' : 'clear'}">${formatMoney(debt)}</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('${drv.id}')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('${drv.id}')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('${drv.id}')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('${drv.id}')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('${drv.id}')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('${drv.id}')">📲 Cobrar</button>
-              </div>
-            </article>
-          `;
-        })
-        .join('');
-    }
-
-    /* =====================================================================
-       ACCIONES ADMINISTRATIVAS (EDITAR, FALTA, COM. REST, LIQUIDAR, HISTORIAL)
+       OPERACIONES DE FLOTA (EDITAR, AGREGAR, TARDANZA, FALTA, REST., LIQUIDAR)
        ===================================================================== */
     function openEditDriverModal(drvId) {
       const drv = appState.drivers.find((d) => d.id === drvId);
@@ -2404,110 +2523,209 @@
       document.getElementById('editDrvPhone').value = drv.phone || '';
       document.getElementById('editDrvRestDay').value = String(drv.restDay);
 
-      const isRetired = drv.active === false;
-      document.getElementById('editDrvStatusLabel').innerHTML = isRetired
-        ? `<strong>Estado:</strong> Se fue (${formatDisplayDate(drv.endDate || getTodayISO())}) • Detenido`
-        : `<strong>Estado:</strong> Activo • Suma ${formatMoney(appState.settings.dailyFee)} diarios`;
+      const statusLabel = document.getElementById('editDrvStatusLabel');
       const toggleBtn = document.getElementById('btnToggleDriverActive');
-      toggleBtn.textContent = isRetired ? '🔄 Reactivar Motorizado' : '🚪 Marcar Salida (Se fue)';
-      toggleBtn.className = isRetired ? 'btn btn-success-soft btn-sm' : 'btn btn-warning-soft btn-sm';
-
+      if (drv.active === false) {
+        statusLabel.textContent = `Estado: Retirado desde ${drv.endDate || 'baja'} (no suma diario)`;
+        toggleBtn.textContent = '✅ Reactivar Motorizado';
+        toggleBtn.className = 'btn btn-success-soft btn-sm';
+      } else {
+        statusLabel.textContent = 'Estado: Activo (suma comisión diaria)';
+        toggleBtn.textContent = '🚪 Marcar Salida (Se fue)';
+        toggleBtn.className = 'btn btn-warning-soft btn-sm';
+      }
       openModal('editDriverModal');
     }
 
+    function saveEditDriver(e) {
+      e.preventDefault();
+      const drvId = document.getElementById('editDrvId').value;
+      const drv = appState.drivers.find((d) => d.id === drvId);
+      if (!drv) return;
+
+      const oldRest = Number(drv.restDay);
+      const newRest = Number(document.getElementById('editDrvRestDay').value);
+      drv.name = String(document.getElementById('editDrvName').value || '').trim();
+      drv.phone = String(document.getElementById('editDrvPhone').value || '').trim();
+      drv.restDay = newRest;
+
+      if (oldRest !== newRest) {
+        rebuildDriverAutoCharges(drv);
+      }
+
+      saveState(true);
+      closeModal('editDriverModal');
+      renderAll();
+      showToast(`✅ Datos actualizados para ${drv.name}`);
+    }
+
     function toggleDriverDepartureFromEdit() {
-      const id = document.getElementById('editDrvId').value;
-      const drv = appState.drivers.find((d) => d.id === id);
+      const drvId = document.getElementById('editDrvId').value;
+      const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
 
       if (drv.active === false) {
         drv.active = true;
         drv.endDate = '';
-        saveState(true);
-        openEditDriverModal(id);
-        renderAll();
-        showToast(`🔄 ${drv.name} reactivado: volverá a sumar diariamente`);
+        rebuildDriverAutoCharges(drv);
+        showToast(`✅ ${drv.name} reactivado en la flota`);
       } else {
         drv.active = false;
         drv.endDate = getTodayISO();
-        saveState(true);
-        openEditDriverModal(id);
-        renderAll();
-        showToast(`🚪 Salida registrada para ${drv.name}. Ya no sumará cobros diarios.`);
+        showToast(`🚪 Salida registrada para ${drv.name}. Se detienen cobros futuros.`);
       }
-    }
-
-    function saveEditDriver(e) {
-      e.preventDefault();
-      const id = document.getElementById('editDrvId').value;
-      const drv = appState.drivers.find((d) => d.id === id);
-      if (!drv) return;
-
-      const newName = String(document.getElementById('editDrvName').value || '').trim();
-      const newPhone = String(document.getElementById('editDrvPhone').value || '').trim();
-      const newRest = Number(document.getElementById('editDrvRestDay').value);
-
-      if (!newName) return;
-      const restChanged = Number(drv.restDay) !== newRest;
-      drv.name = newName;
-      drv.phone = newPhone;
-      drv.restDay = newRest;
-
-      if (restChanged) {
-        rebuildDriverAutoCharges(drv);
-      }
-
-      saveState(true, false);
+      saveState(true);
       closeModal('editDriverModal');
       renderAll();
-      showToast(`✅ Guardado: ${drv.name} (${getRestLabel(drv.restDay)})`);
     }
 
     function confirmDeleteDriver() {
-      const id = document.getElementById('editDrvId').value;
-      const drv = appState.drivers.find((d) => d.id === id);
+      const drvId = document.getElementById('editDrvId').value;
+      const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
 
-      closeModal('editDriverModal');
-      openConfirmDialog(
-        'Eliminar Motorizado',
-        `¿Seguro que deseas eliminar a ${drv.name} de la flota? La lista se renumerará automáticamente (#01, #02...).`,
+      openConfirmAction(
+        '🗑️ Eliminar Motorizado',
+        `¿Seguro que deseas eliminar permanentemente a #${drv.code} ${drv.name} y renumerar la flota?`,
         () => {
-          appState.drivers = appState.drivers.filter((d) => d.id !== id);
+          appState.drivers = appState.drivers.filter((d) => d.id !== drvId);
           recalculateDriverCodes();
           saveState(true);
+          closeModal('editDriverModal');
           renderAll();
-          showToast(`🗑️ ${drv.name} eliminado y flota renumerada`);
+          showToast('🗑️ Motorizado eliminado y lista renumerada');
         }
       );
     }
 
+    function saveNewDriver(e) {
+      e.preventDefault();
+      const name = String(document.getElementById('newDrvName').value || '').trim();
+      const phone = String(document.getElementById('newDrvPhone').value || '').trim();
+      const restDay = Number(document.getElementById('newDrvRestDay').value);
+      if (!name) return;
+
+      const newDriver = {
+        id: 'drv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        code: String(appState.drivers.length + 1).padStart(2, '0'),
+        name,
+        phone,
+        restDay,
+        active: true,
+        endDate: '',
+        transactions: []
+      };
+
+      rebuildDriverAutoCharges(newDriver);
+      appState.drivers.push(newDriver);
+      recalculateDriverCodes();
+      saveState(true);
+
+      document.getElementById('newDrvName').value = '';
+      document.getElementById('newDrvPhone').value = '';
+      closeModal('addDriverModal');
+      renderAll();
+      showToast(`✅ #${newDriver.code} ${name} agregado a la flota`);
+    }
+
+    /* MULTA POR TARDANZA SELECCIONABLE (S/ 5.00 A S/ 10.00) */
+    function openTardanzaModal(drvId) {
+      const drv = appState.drivers.find((d) => d.id === drvId);
+      if (!drv) return;
+      const minAmt = Number((appState.settings && appState.settings.tardanzaMin) || 5);
+      const maxAmt = Number((appState.settings && appState.settings.tardanzaMax) || 10);
+
+      document.getElementById('tardDrvId').value = drv.id;
+      document.getElementById('tardDrvTitle').textContent = `Unidad #${drv.code} • ${drv.name}`;
+      document.getElementById('tardQuickRangeLabel').textContent = `Selecciona monto rápido de multa (${formatMoney(minAmt)} a ${formatMoney(maxAmt)})`;
+
+      const amountInput = document.getElementById('tardAmountInput');
+      amountInput.min = minAmt;
+      amountInput.max = maxAmt;
+      amountInput.value = minAmt;
+
+      document.getElementById('tardDateInput').value = getTodayISO();
+      document.getElementById('tardNoteInput').value = '';
+
+      const chipsContainer = document.getElementById('tardQuickChips');
+      const presetValues = [];
+      for (let v = Math.ceil(minAmt); v <= Math.floor(maxAmt); v++) {
+        presetValues.push(v);
+      }
+      if (presetValues.length === 0) presetValues.push(minAmt, maxAmt);
+
+      chipsContainer.innerHTML = presetValues.map((val) => `
+        <button type="button" class="tardanza-chip ${val === minAmt ? 'active' : ''}" data-amt="${val}" onclick="selectTardanzaPreset(${val})">
+          S/ ${Number(val).toFixed(2)}
+        </button>
+      `).join('');
+
+      openModal('tardanzaModal');
+    }
+
+    function selectTardanzaPreset(val) {
+      const input = document.getElementById('tardAmountInput');
+      input.value = val;
+      syncTardanzaChipSelection();
+    }
+
+    function syncTardanzaChipSelection() {
+      const currentVal = Number(document.getElementById('tardAmountInput').value || 0);
+      document.querySelectorAll('#tardQuickChips .tardanza-chip').forEach((btn) => {
+        const chipVal = Number(btn.getAttribute('data-amt'));
+        btn.classList.toggle('active', chipVal === currentVal);
+      });
+    }
+
+    function saveTardanzaFine(e) {
+      e.preventDefault();
+      const drvId = document.getElementById('tardDrvId').value;
+      const drv = appState.drivers.find((d) => d.id === drvId);
+      if (!drv) return;
+
+      const amount = Number(document.getElementById('tardAmountInput').value || 0);
+      const dateISO = document.getElementById('tardDateInput').value || getTodayISO();
+      const note = String(document.getElementById('tardNoteInput').value || '').trim();
+
+      if (amount <= 0) {
+        showToast('Ingresa un monto válido para la tardanza.', 'error');
+        return;
+      }
+
+      drv.transactions.push({
+        id: 'tx_tard_' + Date.now(),
+        date: dateISO,
+        type: 'tardanza',
+        title: 'Multa por tardanza',
+        amount: amount,
+        note: note
+      });
+
+      saveState(true);
+      closeModal('tardanzaModal');
+      renderAll();
+      showToast(`⏰ Multa por tardanza de ${formatMoney(amount)} aplicada a ${drv.name}`);
+    }
+
+    /* FALTA Y MULTA */
     function openAbsenceModal(drvId) {
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
       document.getElementById('absDrvId').value = drv.id;
-      document.getElementById('absDrvTitle').textContent = `🛵 #${drv.code} • ${drv.name}`;
-      document.getElementById('absDate').value = appState.lastSyncedDate || getTodayISO();
+      document.getElementById('absDrvTitle').textContent = `Unidad #${drv.code} • ${drv.name}`;
+      document.getElementById('absDate').value = getTodayISO();
       document.getElementById('absNote').value = '';
       updateAbsencePreview();
       openModal('absenceModal');
     }
 
-    function getFineAmountForDate(isoDate) {
-      const dow = parseLocalDate(isoDate).getDay();
-      const isWeekend = dow === 5 || dow === 6 || dow === 0;
-      return isWeekend
-        ? Number(appState.settings.fineWeekend || 50)
-        : Number(appState.settings.fineWeekday || 30);
-    }
-
     function updateAbsencePreview() {
-      const dateVal = document.getElementById('absDate').value || getTodayISO();
-      const dow = parseLocalDate(dateVal).getDay();
+      const dateISO = document.getElementById('absDate').value || getTodayISO();
+      const dow = parseLocalDate(dateISO).getDay();
       const isWeekend = dow === 5 || dow === 6 || dow === 0;
-      const fine = getFineAmountForDate(dateVal);
+      const fine = isWeekend ? Number(appState.settings.fineWeekend || 50) : Number(appState.settings.fineWeekday || 30);
       document.getElementById('absFinePreviewBox').textContent =
-        `Multa calculada (${DAY_NAMES[dow]} - ${isWeekend ? 'Vie a Dom' : 'Lun a Jue'}): ${formatMoney(fine)}`;
+        `Multa calculada (${DAY_NAMES[dow]}): ${formatMoney(fine)}`;
     }
 
     function saveAbsenceFine(e) {
@@ -2516,20 +2734,19 @@
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
 
-      const dateVal = document.getElementById('absDate').value || getTodayISO();
+      const dateISO = document.getElementById('absDate').value || getTodayISO();
       const note = String(document.getElementById('absNote').value || '').trim();
-      const fine = getFineAmountForDate(dateVal);
+      const dow = parseLocalDate(dateISO).getDay();
+      const isWeekend = dow === 5 || dow === 6 || dow === 0;
+      const fine = isWeekend ? Number(appState.settings.fineWeekend || 50) : Number(appState.settings.fineWeekday || 30);
 
-      drv.transactions = (drv.transactions || []).filter(
-        (tx) => !(tx.date === dateVal && (tx.type === 'daily' || tx.type === 'rest'))
-      );
-
-      drv.transactions.unshift({
-        id: 'tx_abs_' + Date.now(),
-        date: dateVal,
-        type: 'absence',
-        title: `Multa por inasistencia${note ? ' (' + note + ')' : ''}`,
-        amount: fine
+      drv.transactions.push({
+        id: 'tx_fine_' + Date.now(),
+        date: dateISO,
+        type: 'fine',
+        title: `Multa por falta (${isWeekend ? 'Vie–Dom' : 'Lun–Jue'})`,
+        amount: fine,
+        note: note
       });
 
       saveState(true);
@@ -2538,16 +2755,16 @@
       showToast(`⚠️ Multa de ${formatMoney(fine)} aplicada a ${drv.name}`);
     }
 
+    /* COMISIÓN DE RESTAURANTE */
     function openRestCommModal(drvId) {
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
       document.getElementById('rcDrvId').value = drv.id;
-      document.getElementById('rcDrvTitle').textContent = `🛵 #${drv.code} • ${drv.name}`;
+      document.getElementById('rcDrvTitle').textContent = `Unidad #${drv.code} • ${drv.name}`;
       document.getElementById('rcAmount').value = '';
       document.getElementById('rcRestaurant').value = '';
       document.getElementById('rcDate').value = getTodayISO();
       openModal('restCommModal');
-      setTimeout(() => document.getElementById('rcAmount').focus(), 80);
     }
 
     function saveRestComm(e) {
@@ -2557,33 +2774,33 @@
       if (!drv) return;
 
       const amount = Number(document.getElementById('rcAmount').value || 0);
-      const restName = String(document.getElementById('rcRestaurant').value || '').trim();
-      const dateVal = document.getElementById('rcDate').value || getTodayISO();
+      const restaurant = String(document.getElementById('rcRestaurant').value || '').trim();
+      const dateISO = document.getElementById('rcDate').value || getTodayISO();
 
-      if (amount <= 0 || !restName) return;
+      if (amount <= 0 || !restaurant) return;
 
-      drv.transactions.unshift({
-        id: 'tx_rc_' + Date.now(),
-        date: dateVal,
-        type: 'rest_comm',
-        title: `Comisión Restaurante: ${restName}`,
-        amount: Number(amount.toFixed(2))
+      drv.transactions.push({
+        id: 'tx_rest_' + Date.now(),
+        date: dateISO,
+        type: 'restaurant',
+        title: `Comisión Restaurante: ${restaurant}`,
+        amount: amount
       });
 
       saveState(true);
       closeModal('restCommModal');
       renderAll();
-      showToast(`🍽️ +${formatMoney(amount)} sumado a ${drv.name}`);
+      showToast(`🍽️ Comisión de ${formatMoney(amount)} sumada a ${drv.name}`);
     }
 
+    /* LIQUIDAR / ABONAR */
     function openSettleModal(drvId) {
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
-      const debt = getDriverBalance(drv);
-
+      const { balance } = computeDriverStats(drv);
       document.getElementById('settleDrvId').value = drv.id;
-      document.getElementById('settleDrvTitle').textContent = `🛵 #${drv.code} • ${drv.name}`;
-      document.getElementById('settleCurrentDebtText').textContent = `Deuda actual: ${formatMoney(debt)}`;
+      document.getElementById('settleDrvTitle').textContent = `Unidad #${drv.code} • ${drv.name}`;
+      document.getElementById('settleCurrentDebtText').textContent = `Deuda actual: ${formatMoney(balance)}`;
       document.getElementById('settleType').value = 'full';
       document.getElementById('settlePartialAmount').value = '';
       toggleSettleAmountField();
@@ -2606,32 +2823,32 @@
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
 
-      const currentDebt = getDriverBalance(drv);
-      if (currentDebt <= 0) {
+      const { balance } = computeDriverStats(drv);
+      if (balance <= 0) {
+        showToast('Este motorizado ya tiene saldo S/ 0.00.');
         closeModal('settleModal');
-        showToast(`${drv.name} ya está en S/ 0.00`);
         return;
       }
 
       const type = document.getElementById('settleType').value;
       const method = document.getElementById('settleMethod').value;
-      let payAmount = currentDebt;
+      let payAmount = balance;
 
       if (type === 'partial') {
         payAmount = Number(document.getElementById('settlePartialAmount').value || 0);
-        if (payAmount <= 0) {
-          showToast('Ingresa un monto de abono válido', 'error');
+        if (payAmount <= 0 || payAmount > balance) {
+          showToast('Ingresa un abono válido menor o igual a la deuda.', 'error');
           return;
         }
-        if (payAmount > currentDebt) payAmount = currentDebt;
       }
 
-      drv.transactions.unshift({
+      drv.transactions.push({
         id: 'tx_pay_' + Date.now(),
         date: getTodayISO(),
-        type: 'settlement',
-        title: `${type === 'full' ? 'Liquidación Total' : 'Abono Parcial'} • ${method}`,
-        amount: -Number(payAmount.toFixed(2))
+        type: 'payment',
+        title: type === 'full' ? 'Liquidación total de cuenta' : 'Abono parcial de cuenta',
+        amount: Number(payAmount.toFixed(2)),
+        note: method
       });
 
       saveState(true);
@@ -2640,40 +2857,40 @@
       showToast(`💰 Pago de ${formatMoney(payAmount)} registrado para ${drv.name}`);
     }
 
+    /* HISTORIAL EN MODAL ADMIN */
     function openHistoryModal(drvId) {
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
-      document.getElementById('historyModalTitle').textContent = `📜 Movimientos: #${drv.code} ${drv.name}`;
+      document.getElementById('historyModalTitle').textContent = `📜 Movimientos • #${drv.code} ${drv.name}`;
       const listEl = document.getElementById('historyModalList');
+      const sorted = [...(drv.transactions || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
-      const txs = drv.transactions || [];
-      if (txs.length === 0) {
-        listEl.innerHTML = '<p style="font-size:0.84rem; color:var(--text-muted);">Sin movimientos registrados.</p>';
+      if (sorted.length === 0) {
+        listEl.innerHTML = '<div style="font-size:0.84rem; color:var(--text-muted); padding:12px;">No hay movimientos registrados.</div>';
       } else {
-        listEl.innerHTML = txs
-          .map((tx) => {
-            const amt = Number(tx.amount || 0);
-            const cls = amt > 0 ? 'tx-plus' : amt < 0 ? 'tx-minus' : 'tx-zero';
-            const prefix = amt > 0 ? '+' : amt < 0 ? '-' : '';
-            return `
-              <div class="tx-item">
-                <div style="flex:1;">
-                  <div class="tx-title">${escapeHtml(tx.title)}</div>
-                  <div class="tx-sub">${formatDisplayDate(tx.date)}</div>
-                </div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span class="tx-amount ${cls}">${prefix}${formatMoney(Math.abs(amt))}</span>
-                  <button type="button" class="btn btn-danger-soft btn-sm" style="min-height:30px; padding:4px 8px;" onclick="deleteHistoryTx('${drv.id}', '${tx.id}')" title="Eliminar movimiento">✕</button>
-                </div>
+        listEl.innerHTML = sorted.map((tx) => {
+          const amt = Number(tx.amount || 0);
+          const isPay = tx.type === 'payment';
+          return `
+            <div class="tx-item">
+              <div>
+                <div class="tx-title">${escapeHtml(tx.title)}</div>
+                <div class="tx-sub">${formatDisplayDate(tx.date)}${tx.note ? ' • ' + escapeHtml(tx.note) : ''}</div>
               </div>
-            `;
-          })
-          .join('');
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="tx-amount ${isPay ? 'tx-minus' : (amt === 0 ? 'tx-zero' : 'tx-plus')}">
+                  ${isPay ? '-' : (amt > 0 ? '+' : '')}${formatMoney(amt)}
+                </span>
+                <button type="button" class="btn btn-danger-soft btn-sm" style="min-height:30px; padding:4px 8px;" onclick="deleteTransaction('${drv.id}', '${tx.id}')" title="Eliminar movimiento">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
       openModal('historyModal');
     }
 
-    function deleteHistoryTx(drvId, txId) {
+    function deleteTransaction(drvId, txId) {
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
       drv.transactions = (drv.transactions || []).filter((t) => t.id !== txId);
@@ -2683,50 +2900,16 @@
       showToast('Movimiento eliminado');
     }
 
-    function saveNewDriver(e) {
-      e.preventDefault();
-      const name = String(document.getElementById('newDrvName').value || '').trim();
-      const phone = String(document.getElementById('newDrvPhone').value || '').trim();
-      const restDay = Number(document.getElementById('newDrvRestDay').value);
-      if (!name) return;
-
-      const nextNum = appState.drivers.length + 1;
-      const today = getTodayISO();
-      const isRest = Number(restDay) === parseLocalDate(today).getDay();
-
-      appState.drivers.push({
-        id: 'drv_' + Date.now(),
-        code: String(nextNum).padStart(2, '0'),
-        name: name,
-        phone: phone,
-        restDay: restDay,
-        active: true,
-        endDate: '',
-        transactions: [
-          {
-            id: 'tx_' + Date.now(),
-            date: today,
-            type: isRest ? 'rest' : 'daily',
-            title: isRest ? 'Día de descanso semanal' : 'Comisión diaria de operación',
-            amount: isRest ? 0 : Number(appState.settings.dailyFee || 7)
-          }
-        ]
-      });
-
-      recalculateDriverCodes();
-      document.getElementById('newDrvName').value = '';
-      document.getElementById('newDrvPhone').value = '';
-      saveState(true);
-      closeModal('addDriverModal');
-      renderAll();
-      showToast(`🛵 #${String(nextNum).padStart(2, '0')} ${name} agregado a la flota`);
-    }
-
+    /* =====================================================================
+       CONFIGURACIÓN, COPIADO WHATSAPP, EXPORTACIÓN Y RESPALDOS
+       ===================================================================== */
     function openSettingsModal() {
       const s = appState.settings;
-      document.getElementById('cfgDailyFee').value = s.dailyFee;
-      document.getElementById('cfgFineWeekday').value = s.fineWeekday;
-      document.getElementById('cfgFineWeekend').value = s.fineWeekend;
+      document.getElementById('cfgDailyFee').value = s.dailyFee ?? 7;
+      document.getElementById('cfgFineWeekday').value = s.fineWeekday ?? 30;
+      document.getElementById('cfgFineWeekend').value = s.fineWeekend ?? 50;
+      document.getElementById('cfgTardanzaMin').value = s.tardanzaMin ?? 5;
+      document.getElementById('cfgTardanzaMax').value = s.tardanzaMax ?? 10;
       document.getElementById('cfgYapeNumber').value = s.yapeNumber || '914 331 914';
       document.getElementById('cfgYapeHolder').value = s.yapeHolder || 'GERALDINE AGUILAR OSORIO';
       document.getElementById('cfgWelcomeQuote').value = s.welcomeQuote || '';
@@ -2738,167 +2921,187 @@
 
     function saveSettings(e) {
       e.preventDefault();
-      const p1 = String(document.getElementById('cfgNewPin1').value || '').trim();
-      const p2 = String(document.getElementById('cfgNewPin2').value || '').trim();
-
-      if (p1 || p2) {
-        if (p1.length < 4) {
-          showToast('El nuevo PIN debe tener al menos 4 dígitos', 'error');
+      const pin1 = String(document.getElementById('cfgNewPin1').value || '').trim();
+      const pin2 = String(document.getElementById('cfgNewPin2').value || '').trim();
+      if (pin1 || pin2) {
+        if (pin1.length < 4 || pin1 !== pin2) {
+          showToast('❌ Los nuevos PIN no coinciden o tienen menos de 4 dígitos.', 'error');
           return;
         }
-        if (p1 !== p2) {
-          showToast('Confirma el mismo PIN en ambos recuadros', 'error');
-          return;
-        }
-        appState.settings.adminPin = p1;
+        appState.settings.adminPin = pin1;
       }
 
       appState.settings.dailyFee = Number(document.getElementById('cfgDailyFee').value || 7);
       appState.settings.fineWeekday = Number(document.getElementById('cfgFineWeekday').value || 30);
       appState.settings.fineWeekend = Number(document.getElementById('cfgFineWeekend').value || 50);
+      appState.settings.tardanzaMin = Number(document.getElementById('cfgTardanzaMin').value || 5);
+      appState.settings.tardanzaMax = Number(document.getElementById('cfgTardanzaMax').value || 10);
       appState.settings.yapeNumber = String(document.getElementById('cfgYapeNumber').value || '914 331 914').trim();
       appState.settings.yapeHolder = String(document.getElementById('cfgYapeHolder').value || 'GERALDINE AGUILAR OSORIO').trim();
       appState.settings.welcomeQuote = String(document.getElementById('cfgWelcomeQuote').value || '').trim();
       appState.settings.logoUrl = String(document.getElementById('cfgLogoUrl').value || '').trim();
 
-      saveState(true, false);
-      applyBrandAppearance();
+      saveState(true);
       closeModal('settingsModal');
       renderAll();
-      showToast(p1 ? '✅ Contraseña PIN y configuración guardadas' : '✅ Configuración guardada correctamente');
+      showToast('✅ Configuración guardada y sincronizada');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        if (successMsg) showToast(successMsg);
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyYapeNumber(btnEl) {
+      const rawNum = String((appState.settings && appState.settings.yapeNumber) || '914 331 914').replace(/\s+/g, '');
+      copyTextToClipboard(rawNum, `📋 Número Yape/Plin copiado: ${rawNum}`);
+      if (btnEl) {
+        const oldText = btnEl.textContent;
+        btnEl.textContent = '✅ ¡Copiado!';
+        setTimeout(() => { btnEl.textContent = oldText; }, 1600);
+      }
+    }
+
+    function sendYapeReceiptWhatsApp() {
+      const selector = document.getElementById('driverSelector');
+      const drv = appState.drivers.find((d) => d.id === (selector && selector.value));
+      const drvLabel = drv ? `#${drv.code} ${drv.name}` : 'Motorizado SNAP';
+      const yapeNum = (appState.settings && appState.settings.yapeNumber) || '914 331 914';
+      const msg = encodeURIComponent(
+        `Hola SNAP DELIVERY 👋, soy *${drvLabel}*. Adjunto mi captura de pago Yape/Plin al número *${yapeNum}* para liquidar mi comisión.`
+      );
+      window.open(`https://wa.me/51914331914?text=${msg}`, '_blank');
+    }
+
+    function copyOfficialInstallUrl(btnEl) {
+      const input = document.getElementById('installOfficialUrlInput');
+      const url = (input && input.value) || 'https://vladimirarandabarreto.github.io/snap-comisiones/';
+      copyTextToClipboard(url, '🔗 Enlace oficial copiado');
+      if (btnEl) {
+        const old = btnEl.textContent;
+        btnEl.textContent = '✅ Copiado';
+        setTimeout(() => { btnEl.textContent = old; }, 1500);
+      }
     }
 
     function openShareGuideModal() {
-      const inp = document.getElementById('publishedSystemUrlInput');
-      if (inp) {
-        inp.value = (appState.settings && appState.settings.publishedUrl) || 'https://vladimirarandabarreto.github.io/snap-comisiones/';
+      const urlInput = document.getElementById('publishedSystemUrlInput');
+      if (urlInput) {
+        urlInput.value = (appState.settings && appState.settings.publishedUrl) || 'https://vladimirarandabarreto.github.io/snap-comisiones/';
       }
       openModal('shareGuideModal');
     }
 
     function savePublishedUrlPreference() {
-      const inp = document.getElementById('publishedSystemUrlInput');
-      if (!inp || !appState || !appState.settings) return;
-      appState.settings.publishedUrl = String(inp.value || '').trim();
-      saveState(true, false);
+      const val = String(document.getElementById('publishedSystemUrlInput').value || '').trim();
+      if (appState && appState.settings) {
+        appState.settings.publishedUrl = val;
+        saveState(true);
+      }
     }
 
-    function copyShareInvite(targetRole) {
-      const urlVal = String((appState.settings && appState.settings.publishedUrl) || '').trim() || 'https://vladimirarandabarreto.github.io/snap-comisiones/';
-      const yapeNum = appState.settings.yapeNumber || '914 331 914';
-      const holder = appState.settings.yapeHolder || 'GERALDINE AGUILAR OSORIO';
-
-      let text = '';
-      if (targetRole === 'drivers') {
-        text =
-          `🛵 *CONTROL DE COMISIONES - SNAP DELIVERY*\n` +
-          `Equipo, gracias por su compromiso diario. Aquí pueden revisar su saldo, su día de descanso y sus movimientos en tiempo real:\n` +
-          `🔗 ${urlVal}\n\n` +
-          `📲 *Pagos por Yape / Plin:* ${yapeNum} (${holder})\n` +
-          `Recuerden seleccionar su nombre en *Vista Motorizado* y enviar su captura por WhatsApp al realizar su pago.`;
+    function copyShareInvite(target) {
+      const url = String(document.getElementById('publishedSystemUrlInput').value || 'https://vladimirarandabarreto.github.io/snap-comisiones/').trim();
+      const yapeNum = (appState.settings && appState.settings.yapeNumber) || '914 331 914';
+      const yapeHolder = (appState.settings && appState.settings.yapeHolder) || 'GERALDINE AGUILAR OSORIO';
+      let msg = '';
+      if (target === 'drivers') {
+        msg = `🛵 *SNAP DELIVERY • HUARAZ*\nConsulta aquí tu cuenta de comisiones, descansos y liquidaciones en vivo:\n👉 ${url}\n\n💳 *Yape / Plin:* ${yapeNum} (${yapeHolder})`;
       } else {
-        text =
-          `🔐 *ACCESO ADMINISTRACIÓN - SNAP DELIVERY*\n` +
-          `Enlace del sistema de control de comisiones y liquidaciones:\n` +
-          `🔗 ${urlVal}\n\n` +
-          `Para editar motorizados, descansos, multas o liquidar pagos, entra a la pestaña *🔐 Administración* e ingresa el PIN administrativo configurado.`;
+        msg = `🔐 *PANEL ADMINISTRACIÓN • SNAP DELIVERY*\nIngresa al control de flota, multas y liquidaciones:\n👉 ${url}`;
       }
-
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast(targetRole === 'drivers' ? '📋 Mensaje para Motorizados copiado' : '📋 Mensaje para Administrador copiado');
-      } catch (e) {
-        showToast('No se pudo copiar el mensaje', 'error');
-      }
-    }
-
-    /* =====================================================================
-       REPORTES WHATSAPP Y RESPALDOS (.JSON)
-       ===================================================================== */
-    function sendDriverWhatsApp(drvId) {
-      const drv = appState.drivers.find((d) => d.id === drvId);
-      if (!drv) return;
-      const debt = getDriverBalance(drv);
-      const yapeNum = appState.settings.yapeNumber || '914 331 914';
-      const holder = appState.settings.yapeHolder || 'GERALDINE AGUILAR OSORIO';
-
-      const msg =
-        `Hola *${drv.name}* (Unidad #${drv.code} - SNAP DELIVERY) 🛵\n` +
-        `Tu saldo pendiente de comisiones al *${formatDisplayDate(appState.lastSyncedDate)}* es de: *${formatMoney(debt)}*.\n\n` +
-        `📲 Yape / Plin: *${yapeNum}*\n` +
-        `👤 Titular: *${holder}*\n` +
-        `Por favor envíanos tu captura de pago por este medio. ¡Gracias por tu gran trabajo!`;
-
-      const cleanPhone = String(drv.phone || '').replace(/\D/g, '');
-      const waUrl = cleanPhone
-        ? `https://wa.me/${cleanPhone.startsWith('51') ? cleanPhone : '51' + cleanPhone}?text=${encodeURIComponent(msg)}`
-        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(waUrl, '_blank', 'noopener');
+      copyTextToClipboard(msg, '📲 Mensaje y enlace copiados para WhatsApp');
     }
 
     function copyFleetWhatsAppReport() {
-      let total = 0;
-      const lines = [];
+      const todayLabel = formatDisplayDate(getTodayISO());
+      const yapeNum = (appState.settings && appState.settings.yapeNumber) || '914 331 914';
+      let totalDebt = 0;
+      const lines = appState.drivers
+        .filter((d) => d.active !== false)
+        .map((drv) => {
+          const { balance } = computeDriverStats(drv);
+          totalDebt += balance;
+          return `• *#${drv.code} ${drv.name}:* ${formatMoney(balance)}`;
+        });
 
-      appState.drivers.forEach((drv) => {
-        const debt = getDriverBalance(drv);
-        if (debt > 0) {
-          total += debt;
-          lines.push(`• #${drv.code} ${drv.name}: *${formatMoney(debt)}*`);
-        }
-      });
-
-      const report =
-        `📊 *REPORTE DE COMISIONES - SNAP DELIVERY*\n` +
-        `📅 Fecha: ${formatDisplayDate(appState.lastSyncedDate)}\n\n` +
-        (lines.length ? lines.join('\n') : '✅ Toda la flota está al día (S/ 0.00).') +
-        `\n\n💰 *TOTAL POR COBRAR: ${formatMoney(total)}*\n` +
-        `📲 Yape/Plin: ${appState.settings.yapeNumber} (${appState.settings.yapeHolder})`;
-
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = report;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('📋 Reporte de flota copiado para WhatsApp');
-      } catch (e) {
-        showToast('No se pudo copiar el reporte', 'error');
-      }
+      const report = `📊 *REPORTE DE COMISIONES • SNAP DELIVERY*\n📅 ${todayLabel}\n\n${lines.join('\n')}\n\n💰 *Total pendiente flota:* ${formatMoney(totalDebt)}\n💳 *Yape/Plin:* ${yapeNum}`;
+      copyTextToClipboard(report, '📋 Reporte de flota copiado para WhatsApp');
     }
 
-    function exportJsonBackup() {
+    function buildStandaloneHtmlDocument() {
+      const currentHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const stateJson = JSON.stringify(appState);
+      const fbConfigJson = JSON.stringify(getActiveFirebaseConfig());
+
+      let outHtml = currentHtml.replace(
+        /\/\*__SNAP_EMBEDDED_STATE_START__\*\/[\s\S]*?\/\*__SNAP_EMBEDDED_STATE_END__\*\//,
+        `/*__SNAP_EMBEDDED_STATE_START__*/\n    const EMBEDDED_INITIAL_STATE = ${stateJson};\n    /*__SNAP_EMBEDDED_STATE_END__*/`
+      );
+      outHtml = outHtml.replace(
+        /\/\*__SNAP_EMBEDDED_FB_START__\*\/[\s\S]*?\/\*__SNAP_EMBEDDED_FB_END__\*\//,
+        `/*__SNAP_EMBEDDED_FB_START__*/\n    const EMBEDDED_CUSTOM_FIREBASE = ${fbConfigJson};\n    /*__SNAP_EMBEDDED_FB_END__*/`
+      );
+      return outHtml;
+    }
+
+    function downloadStandaloneIndexHtml() {
       try {
-        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json;charset=utf-8' });
+        const htmlContent = buildStandaloneHtmlDocument();
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `respaldo_snap_delivery_${getTodayISO()}.json`;
+        a.download = 'index.html';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-        showToast('💾 Respaldo JSON descargado');
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('📥 Descargando index.html actualizado...');
       } catch (e) {
-        showToast('Error al exportar respaldo JSON', 'error');
+        showToast('No se pudo descargar. Usa "Copiar Código HTML".', 'error');
       }
     }
 
+    function copyFullHtmlCode() {
+      const htmlContent = buildStandaloneHtmlDocument();
+      copyTextToClipboard(htmlContent, '📋 Código HTML completo copiado. Pégalo en tu index.html de GitHub.');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `snap_delivery_respaldo_${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('💾 Respaldo .json descargado');
+    }
+
     function triggerJsonRestore() {
-      document.getElementById('jsonRestoreInput').click();
+      const input = document.getElementById('jsonRestoreInput');
+      if (input) input.click();
     }
 
     function handleJsonRestoreFile(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = function (ev) {
         try {
           const parsed = JSON.parse(ev.target.result);
           if (!parsed || !Array.isArray(parsed.drivers)) {
@@ -2906,11 +3109,14 @@
           }
           appState = parsed;
           recalculateDriverCodes();
+          const todayISO = getTodayISO();
+          clampFutureAutoChargesToToday(todayISO);
+          syncDailyChargesUpTo(todayISO, false, false);
           saveState(true);
           renderAll();
-          showToast('✅ Base de datos restaurada correctamente');
+          showToast('✅ Respaldo restaurado correctamente');
         } catch (err) {
-          showToast('El archivo JSON no es válido', 'error');
+          showToast('❌ Archivo de respaldo inválido.', 'error');
         }
       };
       reader.readAsText(file);
@@ -2918,152 +3124,125 @@
     }
 
     /* =====================================================================
-       CONFIGURACIÓN DE CONEXIÓN FIREBASE EN TIEMPO REAL
+       SINCRONIZACIÓN EN TIEMPO REAL CON FIREBASE REALTIME DATABASE
        ===================================================================== */
-    function getActiveCustomFirebaseConfig() {
-      const raw = safeGetStorage(CUSTOM_FB_KEY);
-      if (raw) {
+    function getActiveFirebaseConfig() {
+      const savedRaw = safeGetStorage(CUSTOM_FB_KEY);
+      if (savedRaw) {
         try {
-          const parsed = JSON.parse(raw);
-          if (parsed && (parsed.rtdbUrl || (parsed.apiKey && parsed.projectId))) return parsed;
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && parsed.rtdbUrl) return parsed;
         } catch (e) {}
       }
-      if (EMBEDDED_CUSTOM_FIREBASE && (EMBEDDED_CUSTOM_FIREBASE.rtdbUrl || (EMBEDDED_CUSTOM_FIREBASE.apiKey && EMBEDDED_CUSTOM_FIREBASE.projectId))) {
-        return EMBEDDED_CUSTOM_FIREBASE;
-      }
-      return null;
+      return EMBEDDED_CUSTOM_FIREBASE;
     }
 
-    function parseSmartFirebaseInput(rawText) {
-      const text = String(rawText || '').trim();
-      if (!text) return null;
-
-      const urlMatch = text.match(/https?:\/\/[a-zA-Z0-9._-]+(?:\.firebaseio\.com|\.firebasedatabase\.app)\/?/i);
-      if (urlMatch && !/apiKey/i.test(text)) {
-        const cleanUrl = urlMatch[0].replace(/\/+$/, '');
-        return { mode: 'rtdb', rtdbUrl: cleanUrl, rawInput: cleanUrl };
-      }
-
-      const apiKeyMatch = text.match(/["']?apiKey["']?\s*[:=]\s*["']([^"']+)["']/i);
-      const projectIdMatch = text.match(/["']?projectId["']?\s*[:=]\s*["']([^"']+)["']/i);
-      const dbUrlMatch = text.match(/["']?databaseURL["']?\s*[:=]\s*["']([^"']+)["']/i);
-      const authDomainMatch = text.match(/["']?authDomain["']?\s*[:=]\s*["']([^"']+)["']/i);
-
-      if (dbUrlMatch && !apiKeyMatch) {
-        const cleanUrl = dbUrlMatch[1].trim().replace(/\/+$/, '');
-        return { mode: 'rtdb', rtdbUrl: cleanUrl, rawInput: text };
-      }
-
-      if (apiKeyMatch && projectIdMatch) {
-        const cfg = {
-          mode: 'sdk',
-          apiKey: apiKeyMatch[1].trim(),
-          projectId: projectIdMatch[1].trim(),
-          authDomain: authDomainMatch ? authDomainMatch[1].trim() : `${projectIdMatch[1].trim()}.firebaseapp.com`,
-          rawInput: text
-        };
-        if (dbUrlMatch) cfg.databaseURL = dbUrlMatch[1].trim().replace(/\/+$/, '');
-        return cfg;
-      }
-
-      return null;
-    }
-
-    function openCloudModal() {
-      const cfg = getActiveCustomFirebaseConfig();
-      const inputEl = document.getElementById('fbSingleSmartInput');
-      if (inputEl) {
-        if (!cfg) {
-          inputEl.value = '';
-        } else if (cfg.rawInput) {
-          inputEl.value = cfg.rawInput;
-        } else if (cfg.rtdbUrl) {
-          inputEl.value = cfg.rtdbUrl;
-        }
-      }
-      document.getElementById('cloudModalStatusText').textContent = cloudStatusMessage;
-      openModal('cloudModal');
-    }
-
-    function saveCustomFirebaseConfig(e) {
-      e.preventDefault();
-      const rawVal = document.getElementById('fbSingleSmartInput').value.trim();
-      const parsed = parseSmartFirebaseInput(rawVal);
-
-      if (!parsed) {
-        showToast('Pega un enlace válido de Firebase (https://...firebaseio.com).', 'error');
-        return;
-      }
-
-      safeSetStorage(CUSTOM_FB_KEY, JSON.stringify(parsed));
-      closeModal('cloudModal');
-      showToast('Enlace Firebase guardado. Conectando en tiempo real...');
-      if (typeof window.initFirebaseRealtimeBridge === 'function') {
-        window.initFirebaseRealtimeBridge();
-      }
-    }
-
-    function clearCustomFirebaseConfig() {
-      safeSetStorage(CUSTOM_FB_KEY, '');
-      const inputEl = document.getElementById('fbSingleSmartInput');
-      if (inputEl) inputEl.value = '';
-      closeModal('cloudModal');
-      showToast('Restaurado a la nube predeterminada.');
-      if (typeof window.initFirebaseRealtimeBridge === 'function') {
-        window.initFirebaseRealtimeBridge();
-      }
-    }
-
-    /* =====================================================================
-       PUENTE HACIA EL MÓDULO FIREBASE EN TIEMPO REAL
-       ===================================================================== */
-    window.__snapSetCloudStatus = function (type, text) {
+    function updateCloudBadge(text, isConnected) {
       cloudStatusMessage = text;
       const badge = document.getElementById('cloudStatusBadge');
       const modalText = document.getElementById('cloudModalStatusText');
       if (badge) {
         badge.textContent = text;
-        if (type === 'connected') {
-          badge.style.background = 'rgba(1, 249, 199, 0.22)';
-          badge.style.color = '#01F9C7';
-        } else {
-          badge.style.background = 'rgba(255, 255, 255, 0.16)';
-          badge.style.color = '#DBEAFE';
+        badge.style.background = isConnected ? 'rgba(1, 249, 199, 0.22)' : 'rgba(255, 255, 255, 0.16)';
+        badge.style.color = isConnected ? '#01F9C7' : '#DBEAFE';
+      }
+      if (modalText) {
+        modalText.textContent = text;
+      }
+    }
+
+    function initCloudSync() {
+      const cfg = getActiveFirebaseConfig();
+      const baseUrl = String((cfg && cfg.rtdbUrl) || '').replace(/\/+$/, '');
+      if (!baseUrl) {
+        updateCloudBadge('⚪ Modo local sin nube', false);
+        return;
+      }
+
+      const endpoint = `${baseUrl}/snap_delivery_v9.json`;
+
+      cloudWriterFn = function (stateToPush) {
+        fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(stateToPush)
+        }).catch(() => {});
+      };
+
+      async function pullFromFirebase() {
+        try {
+          const res = await fetch(endpoint, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const remoteData = await res.json();
+          updateCloudBadge('🟢 En vivo • Nube conectada', true);
+
+          if (!remoteData || !Array.isArray(remoteData.drivers)) {
+            if (appState && Number(appState.updatedAt || 0) > 0) {
+              cloudWriterFn(appState);
+            }
+            return;
+          }
+
+          const remoteUpdated = Number(remoteData.updatedAt || 0);
+          const localUpdated = Number((appState && appState.updatedAt) || 0);
+
+          if (remoteUpdated > localUpdated) {
+            isApplyingRemoteUpdate = true;
+            try {
+              appState = remoteData;
+              recalculateDriverCodes();
+              const todayISO = getTodayISO();
+              clampFutureAutoChargesToToday(todayISO);
+              syncDailyChargesUpTo(todayISO, false, false);
+              safeSetStorage(STORAGE_KEY, JSON.stringify(appState));
+              renderAll();
+            } finally {
+              isApplyingRemoteUpdate = false;
+            }
+          }
+        } catch (err) {
+          updateCloudBadge('🟡 Reconectando nube...', false);
         }
       }
-      if (modalText) modalText.textContent = text;
-    };
 
-    window.__snapRegisterCloudWriter = function (fn) {
-      cloudWriterFn = fn;
-    };
+      pullFromFirebase();
+      setInterval(pullFromFirebase, 6000);
+    }
 
-    window.__snapGetState = function () {
-      return appState;
-    };
-
-    window.__snapGetCustomFirebase = function () {
-      return getActiveCustomFirebaseConfig();
-    };
-
-    window.__snapApplyRemoteState = function (remoteData) {
-      if (!remoteData || !Array.isArray(remoteData.drivers)) return;
-      const localTs = Number((appState && appState.updatedAt) || 0);
-      const remoteTs = Number(remoteData.updatedAt || 0);
-
-      if (remoteTs > localTs) {
-        isApplyingRemoteUpdate = true;
-        appState = remoteData;
-        recalculateDriverCodes();
-        safeSetStorage(STORAGE_KEY, JSON.stringify(appState));
-        applyBrandAppearance();
-        renderAll();
-        isApplyingRemoteUpdate = false;
+    function openCloudModal() {
+      const cfg = getActiveFirebaseConfig();
+      const input = document.getElementById('fbSingleSmartInput');
+      if (input) {
+        input.value = (cfg && (cfg.rawInput || cfg.rtdbUrl)) || '';
       }
-    };
+      openModal('cloudModal');
+    }
+
+    function saveCustomFirebaseConfig(e) {
+      e.preventDefault();
+      const raw = String(document.getElementById('fbSingleSmartInput').value || '').trim();
+      const match = raw.match(/https:\/\/[a-zA-Z0-9.-]+(?:firebaseio\.com|firebasedatabase\.app)/);
+      if (!match) {
+        showToast('❌ Ingresa una URL válida de Firebase Realtime Database.', 'error');
+        return;
+      }
+      const cfg = { mode: 'rtdb', rtdbUrl: match[0], rawInput: raw };
+      safeSetStorage(CUSTOM_FB_KEY, JSON.stringify(cfg));
+      closeModal('cloudModal');
+      initCloudSync();
+      if (typeof cloudWriterFn === 'function') cloudWriterFn(appState);
+      showToast('☁️ Enlace Firebase guardado y conectado');
+    }
+
+    function clearCustomFirebaseConfig() {
+      safeSetStorage(CUSTOM_FB_KEY, JSON.stringify(EMBEDDED_CUSTOM_FIREBASE));
+      document.getElementById('fbSingleSmartInput').value = EMBEDDED_CUSTOM_FIREBASE.rtdbUrl;
+      initCloudSync();
+      showToast('☁️ Nube predeterminada restaurada');
+    }
 
     /* =====================================================================
-       MODALES, DIÁLOGOS Y RENDER GENERAL
+       MODALES GENÉRICOS Y NOTIFICACIONES TOAST
        ===================================================================== */
     function openModal(id) {
       const el = document.getElementById(id);
@@ -3075,241 +3254,48 @@
       if (el) el.classList.add('hidden');
     }
 
-    function openConfirmDialog(title, message, onConfirm) {
+    function openConfirmAction(title, message, onProceed) {
       document.getElementById('confirmModalTitle').textContent = title;
       document.getElementById('confirmModalMessage').textContent = message;
       const btn = document.getElementById('confirmModalProceedBtn');
-      btn.onclick = () => {
+      btn.onclick = function () {
         closeModal('confirmActionModal');
-        if (typeof onConfirm === 'function') onConfirm();
+        if (typeof onProceed === 'function') onProceed();
       };
       openModal('confirmActionModal');
     }
 
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toastBox');
-      box.textContent = msg;
-      box.classList.toggle('error', type === 'error');
-      box.classList.remove('hidden');
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toastBox');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.toggle('error', type === 'error');
+      toast.classList.remove('hidden');
       if (toastTimeout) clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
-        box.classList.add('hidden');
+        toast.classList.add('hidden');
       }, 3200);
     }
 
-    function renderAll() {
-      if (isAdminUnlocked) {
-        renderAdminView();
-      } else {
-        renderDriverView();
-      }
-    }
+    /* =====================================================================
+       ARRANQUE DEL SISTEMA
+       ===================================================================== */
+    window.onload = function () {
+      setupPwaManifest();
+      loadState();
+      renderAll();
+      initCloudSync();
+      setTimeout(dismissWelcomeSplash, 1500);
 
-    // Arranque inmediato en 0 milisegundos + cierre automático de splash en 1.5s
-    setupPwaManifest();
-    loadState();
-    applyBrandAppearance();
-    renderAll();
-    setTimeout(dismissWelcomeSplash, 1500);
-    setInterval(() => {
-      if (appState && syncDailyChargesUpTo(getTodayISO(), false) > 0) {
-        renderAll();
-      }
-    }, 60000);
-  </script>
-
-  <!-- ===================================================================== -->
-  <!-- MÓDULO FIREBASE EN TIEMPO REAL (RTDB REST/SSE + SDK ASÍNCRONO)        -->
-  <!-- ===================================================================== -->
-  <script type="module">
-    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    let activeFbApp = null;
-    let activeUnsubscribe = null;
-    let activeEventSource = null;
-    let activePollTimer = null;
-
-    function cleanupConnections() {
-      if (activeUnsubscribe) {
-        try { activeUnsubscribe(); } catch (e) {}
-        activeUnsubscribe = null;
-      }
-      if (activeEventSource) {
-        try { activeEventSource.close(); } catch (e) {}
-        activeEventSource = null;
-      }
-      if (activePollTimer) {
-        clearInterval(activePollTimer);
-        activePollTimer = null;
-      }
-    }
-
-    async function startRtdbUrlBridge(rtdbBaseUrl, setStatus) {
-      const endpoint = rtdbBaseUrl.replace(/\/+$/, '') + '/snap_delivery_ledger/estado.json';
-
-      const writeRtdb = async (latestState) => {
-        try {
-          setStatus('syncing', '🟡 Guardando en nube...');
-          const res = await fetch(endpoint, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(latestState)
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          setStatus('connected', '🟢 En vivo • Nube conectada');
-        } catch (err) {
-          setStatus('local', '⚪ Revisa permisos públicos de Realtime Database');
+      // Verificación automática de cambio de día a medianoche sin simulación
+      setInterval(() => {
+        const currentToday = getTodayISO();
+        if (appState && appState.lastSyncedDate !== currentToday) {
+          syncDailyChargesUpTo(currentToday, true, false);
+          renderAll();
         }
-      };
-
-      const pullRtdb = async (pushIfEmpty = false) => {
-        try {
-          const res = await fetch(endpoint, { cache: 'no-store' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const remoteData = await res.json();
-          setStatus('connected', '🟢 En vivo • Nube conectada');
-          if (remoteData && Array.isArray(remoteData.drivers) && remoteData.drivers.length > 0) {
-            if (typeof window.__snapApplyRemoteState === 'function') {
-              window.__snapApplyRemoteState(remoteData);
-            }
-          } else if (pushIfEmpty) {
-            const currentLocal = typeof window.__snapGetState === 'function' ? window.__snapGetState() : null;
-            if (currentLocal) await writeRtdb(currentLocal);
-          }
-        } catch (err) {
-          setStatus('local', '⚪ Sin respuesta de Firebase RTDB');
-        }
-      };
-
-      if (typeof window.__snapRegisterCloudWriter === 'function') {
-        window.__snapRegisterCloudWriter(writeRtdb);
-      }
-
-      await pullRtdb(true);
-
-      if (typeof EventSource !== 'undefined') {
-        try {
-          activeEventSource = new EventSource(endpoint);
-          const handleStreamEvent = (evt) => {
-            try {
-              const msg = JSON.parse(evt.data);
-              if (!msg) return;
-              setStatus('connected', '🟢 En vivo • Nube conectada');
-              if (msg.path === '/' && msg.data && Array.isArray(msg.data.drivers)) {
-                if (typeof window.__snapApplyRemoteState === 'function') {
-                  window.__snapApplyRemoteState(msg.data);
-                }
-              } else {
-                pullRtdb(false);
-              }
-            } catch (e) {}
-          };
-          activeEventSource.addEventListener('put', handleStreamEvent);
-          activeEventSource.addEventListener('patch', handleStreamEvent);
-        } catch (e) {}
-      }
-
-      activePollTimer = setInterval(() => pullRtdb(false), 6000);
-    }
-
-    async function startFirebaseBridge() {
-      const setStatus = window.__snapSetCloudStatus || (() => {});
-      setStatus('syncing', '🟡 Sincronizando nube...');
-      cleanupConnections();
-
-      try {
-        if (activeFbApp) {
-          try { await deleteApp(activeFbApp); } catch (e) {}
-          activeFbApp = null;
-        }
-
-        const customCfg = typeof window.__snapGetCustomFirebase === 'function' ? window.__snapGetCustomFirebase() : null;
-
-        if (customCfg && customCfg.rtdbUrl) {
-          await startRtdbUrlBridge(customCfg.rtdbUrl, setStatus);
-          return;
-        }
-
-        let firebaseConfig = null;
-        let usingBuiltIn = false;
-
-        if (customCfg && customCfg.apiKey && customCfg.projectId) {
-          firebaseConfig = {
-            apiKey: customCfg.apiKey,
-            projectId: customCfg.projectId,
-            authDomain: customCfg.authDomain || `${customCfg.projectId}.firebaseapp.com`,
-            ...(customCfg.databaseURL ? { databaseURL: customCfg.databaseURL } : {})
-          };
-        } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-          usingBuiltIn = true;
-        }
-
-        if (!firebaseConfig || !firebaseConfig.apiKey) {
-          setStatus('local', '⚪ Modo local activo');
-          return;
-        }
-
-        activeFbApp = initializeApp(firebaseConfig, 'snap-cloud-' + Date.now());
-        const auth = getAuth(activeFbApp);
-        const db = getFirestore(activeFbApp);
-
-        if (usingBuiltIn && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'snap-delivery-huaraz';
-        const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'fleet_sync', 'main_ledger');
-
-        const writeToCloud = async (latestState) => {
-          if (!auth.currentUser) return;
-          try {
-            setStatus('syncing', '🟡 Guardando en nube...');
-            const payload = JSON.parse(JSON.stringify(latestState));
-            await setDoc(stateDocRef, payload);
-            setStatus('connected', '🟢 En vivo • Nube conectada');
-          } catch (err) {
-            setStatus('local', '⚪ Guardado local (reintentando nube)');
-          }
-        };
-
-        if (typeof window.__snapRegisterCloudWriter === 'function') {
-          window.__snapRegisterCloudWriter(writeToCloud);
-        }
-
-        activeUnsubscribe = onSnapshot(
-          stateDocRef,
-          (snapshot) => {
-            setStatus('connected', '🟢 En vivo • Nube conectada');
-            if (snapshot.exists()) {
-              const remoteData = snapshot.data();
-              if (typeof window.__snapApplyRemoteState === 'function') {
-                window.__snapApplyRemoteState(remoteData);
-              }
-            } else {
-              const currentLocal = typeof window.__snapGetState === 'function' ? window.__snapGetState() : null;
-              if (currentLocal) {
-                writeToCloud(currentLocal);
-              }
-            }
-          },
-          (error) => {
-            console.warn('Firestore listener warning:', error);
-            setStatus('local', '⚪ Modo local (sin conexión nube)');
-          }
-        );
-      } catch (err) {
-        console.warn('Firebase init fallback:', err);
-        setStatus('local', '⚪ Modo local activo');
-      }
-    }
-
-    window.initFirebaseRealtimeBridge = startFirebaseBridge;
-    startFirebaseBridge();
+      }, 60000);
+    };
   </script>
 </body>
 </html>
