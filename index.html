@@ -559,6 +559,41 @@
       box-shadow: 0 4px 12px rgba(217, 119, 6, 0.22);
     }
 
+    .rest-days-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .rest-day-chip {
+      border: 1.5px solid #CBD8EC;
+      background: #F8FAFC;
+      color: var(--snap-navy);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+      user-select: none;
+    }
+
+    .rest-day-chip.active {
+      background: #E0F2FE;
+      border-color: var(--snap-blue);
+      color: var(--snap-blue-dark);
+      box-shadow: 0 3px 10px rgba(0, 106, 254, 0.18);
+    }
+
+    .rest-day-chip.no-rest.active {
+      background: #DCFCE7;
+      border-color: #16A34A;
+      color: #15803D;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.18);
+    }
+
     .btn-sm {
       padding: 8px 11px;
       font-size: 0.77rem;
@@ -1238,17 +1273,18 @@
           <input type="tel" id="editDrvPhone" class="input" inputmode="numeric" placeholder="Ej. 945123456" />
         </div>
         <div class="form-group">
-          <label class="form-label">Régimen de Descanso Semanal</label>
-          <select id="editDrvRestDay" class="select">
-            <option value="-1">Sin descanso (7 días - cobra S/ 7 todos los días)</option>
-            <option value="1">Lunes (descansa Lunes)</option>
-            <option value="2">Martes (descansa Martes)</option>
-            <option value="3">Miércoles (descansa Miércoles)</option>
-            <option value="4">Jueves (descansa Jueves)</option>
-            <option value="5">Viernes (descansa Viernes)</option>
-            <option value="6">Sábado (descansa Sábado)</option>
-            <option value="0">Domingo (descansa Domingo)</option>
-          </select>
+          <label class="form-label">Días de Descanso Semanal (puedes marcar 1 o varios)</label>
+          <div id="editDrvRestDaysGrid" class="rest-days-grid">
+            <button type="button" class="rest-day-chip no-rest" data-day="-1" onclick="toggleRestDayChip('editDrvRestDaysGrid', -1)">Sin descanso (7d)</button>
+            <button type="button" class="rest-day-chip" data-day="1" onclick="toggleRestDayChip('editDrvRestDaysGrid', 1)">Lunes</button>
+            <button type="button" class="rest-day-chip" data-day="2" onclick="toggleRestDayChip('editDrvRestDaysGrid', 2)">Martes</button>
+            <button type="button" class="rest-day-chip" data-day="3" onclick="toggleRestDayChip('editDrvRestDaysGrid', 3)">Miércoles</button>
+            <button type="button" class="rest-day-chip" data-day="4" onclick="toggleRestDayChip('editDrvRestDaysGrid', 4)">Jueves</button>
+            <button type="button" class="rest-day-chip" data-day="5" onclick="toggleRestDayChip('editDrvRestDaysGrid', 5)">Viernes</button>
+            <button type="button" class="rest-day-chip" data-day="6" onclick="toggleRestDayChip('editDrvRestDaysGrid', 6)">Sábado</button>
+            <button type="button" class="rest-day-chip" data-day="0" onclick="toggleRestDayChip('editDrvRestDaysGrid', 0)">Domingo</button>
+          </div>
+          <div id="editDrvRestSummary" style="font-size:0.74rem; color:var(--text-muted); font-weight:700; margin-top:6px;"></div>
         </div>
         <div id="editDrvStatusBox" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div style="font-size:0.78rem; color:var(--text-main);" id="editDrvStatusLabel">Estado: Activo (suma diario)</div>
@@ -1394,17 +1430,18 @@
           <input type="tel" id="newDrvPhone" class="input" inputmode="numeric" placeholder="Ej. 945987654" />
         </div>
         <div class="form-group">
-          <label class="form-label">Día de Descanso Semanal</label>
-          <select id="newDrvRestDay" class="select">
-            <option value="-1">Sin descanso (7 días - cobra S/ 7 todos los días)</option>
-            <option value="1">Lunes</option>
-            <option value="2">Martes</option>
-            <option value="3">Miércoles</option>
-            <option value="4">Jueves</option>
-            <option value="5">Viernes</option>
-            <option value="6">Sábado</option>
-            <option value="0" selected>Domingo</option>
-          </select>
+          <label class="form-label">Días de Descanso Semanal (puedes marcar 1 o varios)</label>
+          <div id="newDrvRestDaysGrid" class="rest-days-grid">
+            <button type="button" class="rest-day-chip no-rest" data-day="-1" onclick="toggleRestDayChip('newDrvRestDaysGrid', -1)">Sin descanso (7d)</button>
+            <button type="button" class="rest-day-chip" data-day="1" onclick="toggleRestDayChip('newDrvRestDaysGrid', 1)">Lunes</button>
+            <button type="button" class="rest-day-chip" data-day="2" onclick="toggleRestDayChip('newDrvRestDaysGrid', 2)">Martes</button>
+            <button type="button" class="rest-day-chip" data-day="3" onclick="toggleRestDayChip('newDrvRestDaysGrid', 3)">Miércoles</button>
+            <button type="button" class="rest-day-chip" data-day="4" onclick="toggleRestDayChip('newDrvRestDaysGrid', 4)">Jueves</button>
+            <button type="button" class="rest-day-chip" data-day="5" onclick="toggleRestDayChip('newDrvRestDaysGrid', 5)">Viernes</button>
+            <button type="button" class="rest-day-chip" data-day="6" onclick="toggleRestDayChip('newDrvRestDaysGrid', 6)">Sábado</button>
+            <button type="button" class="rest-day-chip active" data-day="0" onclick="toggleRestDayChip('newDrvRestDaysGrid', 0)">Domingo</button>
+          </div>
+          <div id="newDrvRestSummary" style="font-size:0.74rem; color:var(--text-muted); font-weight:700; margin-top:6px;">Descanso seleccionado: Domingo</div>
         </div>
         <div style="display:flex; gap:8px; margin-top:14px;">
           <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('addDriverModal')">Cancelar</button>
@@ -1889,6 +1926,86 @@
       });
     }
 
+    function getDriverRestDaysList(drv) {
+      if (!drv) return [];
+      if (Array.isArray(drv.restDays)) {
+        return [...new Set(drv.restDays.map(Number).filter((d) => d >= 0 && d <= 6))];
+      }
+      const single = Number(drv.restDay);
+      if (!Number.isNaN(single) && single >= 0 && single <= 6) {
+        return [single];
+      }
+      return [];
+    }
+
+    function isDriverRestingOnDay(drv, dayOfWeek) {
+      return getDriverRestDaysList(drv).includes(Number(dayOfWeek));
+    }
+
+    function formatDriverRestDaysLabel(drv, prefix = '') {
+      const days = getDriverRestDaysList(drv);
+      if (days.length === 0) {
+        return 'Sin descanso (7 días laborables)';
+      }
+      const ordered = [1, 2, 3, 4, 5, 6, 0].filter((d) => days.includes(d));
+      const names = ordered.map((d) => DAY_NAMES[d]).join(', ');
+      return prefix ? `${prefix}${names}` : names;
+    }
+
+    function setRestDaysGridValues(gridId, restDaysArr, summaryId) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+      const cleanDays = Array.isArray(restDaysArr)
+        ? [...new Set(restDaysArr.map(Number).filter((d) => d >= 0 && d <= 6))]
+        : [];
+      const hasNone = cleanDays.length === 0;
+
+      grid.querySelectorAll('.rest-day-chip').forEach((btn) => {
+        const d = Number(btn.getAttribute('data-day'));
+        if (d === -1) {
+          btn.classList.toggle('active', hasNone);
+        } else {
+          btn.classList.toggle('active', cleanDays.includes(d));
+        }
+      });
+
+      if (summaryId) {
+        const summaryEl = document.getElementById(summaryId);
+        if (summaryEl) {
+          summaryEl.textContent = hasNone
+            ? 'Sin descanso: cobra S/ ' + Number((appState && appState.settings && appState.settings.dailyFee) || 7).toFixed(2) + ' los 7 días.'
+            : 'Descansos seleccionados: ' + formatDriverRestDaysLabel({ restDays: cleanDays });
+        }
+      }
+    }
+
+    function toggleRestDayChip(gridId, dayVal) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+      const summaryId = gridId === 'editDrvRestDaysGrid' ? 'editDrvRestSummary' : 'newDrvRestSummary';
+
+      if (dayVal === -1) {
+        setRestDaysGridValues(gridId, [], summaryId);
+        return;
+      }
+
+      const current = getRestDaysFromGrid(gridId);
+      const exists = current.includes(dayVal);
+      const updated = exists ? current.filter((d) => d !== dayVal) : [...current, dayVal];
+      setRestDaysGridValues(gridId, updated, summaryId);
+    }
+
+    function getRestDaysFromGrid(gridId) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return [];
+      const selected = [];
+      grid.querySelectorAll('.rest-day-chip.active').forEach((btn) => {
+        const d = Number(btn.getAttribute('data-day'));
+        if (d >= 0 && d <= 6) selected.push(d);
+      });
+      return [...new Set(selected)];
+    }
+
     /* =====================================================================
        INICIALIZACIÓN Y SINCRONIZACIÓN DIARIA AUTOMÁTICA
        ===================================================================== */
@@ -1905,6 +2022,7 @@
           name: name,
           phone: '',
           restDay: restDay,
+          restDays: [restDay],
           active: true,
           endDate: '',
           transactions: [
@@ -1976,6 +2094,8 @@
         if (typeof drv.active === 'undefined') drv.active = true;
         if (typeof drv.endDate === 'undefined') drv.endDate = '';
         if (!Array.isArray(drv.transactions)) drv.transactions = [];
+        drv.restDays = getDriverRestDaysList(drv);
+        drv.restDay = drv.restDays.length > 0 ? drv.restDays[0] : -1;
       });
       const isFreshDefault = Number(loaded.updatedAt || 0) === 0;
       appState = loaded;
@@ -2026,7 +2146,7 @@
             (tx) => tx.date === cursor && (tx.type === 'daily' || tx.type === 'rest')
           );
           if (!alreadyHasDate) {
-            const isRestDay = Number(drv.restDay) === dayOfWeek;
+            const isRestDay = isDriverRestingOnDay(drv, dayOfWeek);
             drv.transactions.push({
               id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
               date: cursor,
@@ -2059,7 +2179,7 @@
 
       while (cursor <= limitDate && safety < 180) {
         const dayOfWeek = parseLocalDate(cursor).getDay();
-        const isRestDay = Number(drv.restDay) === dayOfWeek;
+        const isRestDay = isDriverRestingOnDay(drv, dayOfWeek);
         const dailyFee = Number(appState.settings.dailyFee || 7);
         rebuiltAuto.push({
           id: 'tx_auto_' + drv.id + '_' + cursor.replace(/-/g, ''),
@@ -2240,9 +2360,7 @@
       }
 
       const { totalCharges, totalPayments, balance } = computeDriverStats(drv);
-      const restLabel = Number(drv.restDay) === -1
-        ? 'Sin descanso (7 días laborables)'
-        : `Todos los ${DAY_NAMES[Number(drv.restDay)]}`;
+      const restLabel = formatDriverRestDaysLabel(drv, 'Todos los ');
       const statusBadge = drv.active === false
         ? `<span class="tag" style="background:#FEE2E2; color:#991B1B;">🚪 Retirado (${drv.endDate || 'Baja'})</span>`
         : `<span class="tag" style="background:#DCFCE7; color:#15803D;">✅ Activo en Flota</span>`;
@@ -2355,7 +2473,7 @@
 
       grid.innerHTML = filtered.map((drv) => {
         const { balance } = computeDriverStats(drv);
-        const restName = Number(drv.restDay) === -1 ? 'Sin descanso (7d)' : `Descanso: ${DAY_NAMES[Number(drv.restDay)]}`;
+        const restName = formatDriverRestDaysLabel(drv, 'Descanso: ');
         const retiredPill = drv.active === false
           ? `<span class="tag" style="background:#FEE2E2; color:#991B1B; font-size:0.68rem;">Retirado</span>`
           : '';
@@ -2521,7 +2639,7 @@
       document.getElementById('editDrvId').value = drv.id;
       document.getElementById('editDrvName').value = drv.name;
       document.getElementById('editDrvPhone').value = drv.phone || '';
-      document.getElementById('editDrvRestDay').value = String(drv.restDay);
+      setRestDaysGridValues('editDrvRestDaysGrid', getDriverRestDaysList(drv), 'editDrvRestSummary');
 
       const statusLabel = document.getElementById('editDrvStatusLabel');
       const toggleBtn = document.getElementById('btnToggleDriverActive');
@@ -2543,13 +2661,16 @@
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
 
-      const oldRest = Number(drv.restDay);
-      const newRest = Number(document.getElementById('editDrvRestDay').value);
+      const oldRestKey = JSON.stringify(getDriverRestDaysList(drv).sort());
+      const newRestDays = getRestDaysFromGrid('editDrvRestDaysGrid');
+      const newRestKey = JSON.stringify([...newRestDays].sort());
+
       drv.name = String(document.getElementById('editDrvName').value || '').trim();
       drv.phone = String(document.getElementById('editDrvPhone').value || '').trim();
-      drv.restDay = newRest;
+      drv.restDays = newRestDays;
+      drv.restDay = newRestDays.length > 0 ? newRestDays[0] : -1;
 
-      if (oldRest !== newRest) {
+      if (oldRestKey !== newRestKey) {
         rebuildDriverAutoCharges(drv);
       }
 
@@ -2602,7 +2723,7 @@
       e.preventDefault();
       const name = String(document.getElementById('newDrvName').value || '').trim();
       const phone = String(document.getElementById('newDrvPhone').value || '').trim();
-      const restDay = Number(document.getElementById('newDrvRestDay').value);
+      const restDays = getRestDaysFromGrid('newDrvRestDaysGrid');
       if (!name) return;
 
       const newDriver = {
@@ -2610,7 +2731,8 @@
         code: String(appState.drivers.length + 1).padStart(2, '0'),
         name,
         phone,
-        restDay,
+        restDay: restDays.length > 0 ? restDays[0] : -1,
+        restDays: restDays,
         active: true,
         endDate: '',
         transactions: []
@@ -2623,6 +2745,7 @@
 
       document.getElementById('newDrvName').value = '';
       document.getElementById('newDrvPhone').value = '';
+      setRestDaysGridValues('newDrvRestDaysGrid', [0], 'newDrvRestSummary');
       closeModal('addDriverModal');
       renderAll();
       showToast(`✅ #${newDriver.code} ${name} agregado a la flota`);
