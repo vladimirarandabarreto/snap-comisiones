@@ -2,8 +2,16 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>SNAP DELIVERY - Control de Comisiones y Liquidaciones</title>
+  <meta name="theme-color" content="#006AFE" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SNAP Comisiones" />
+  <link id="pwaAppIconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2301F9C7'/%3E%3Cpath d='M224 176 C236 122 332 122 346 176' stroke='%23FFFFFF' stroke-width='26' stroke-linecap='round' fill='none'/%3E%3Cpath d='M188 172 H356 C374 172 384 185 381 202 L364 316 C361 332 348 342 332 342 H152 C140 342 132 333 134 322 C136 312 144 306 154 306 H186 L189 290 H148 C136 290 128 281 130 270 C132 260 140 254 150 254 H182 L185 238 H142 C130 238 122 229 124 218 C126 208 134 202 144 202 H178 L181 190 H158 C147 190 140 183 142 174 C144 169 149 172 156 172 H188 Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link id="pwaAppleIconLink" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23006AFE'/%3E%3Cpath d='M224 176 C236 122 332 122 346 176' stroke='%2301F9C7' stroke-width='26' stroke-linecap='round' fill='none'/%3E%3Cpath d='M188 172 H356 C374 172 384 185 381 202 L364 316 C361 332 348 342 332 342 H152 C140 342 132 333 134 322 C136 312 144 306 154 306 H186 L189 290 H148 C136 290 128 281 130 270 C132 260 140 254 150 254 H182 L185 238 H142 C130 238 122 229 124 218 C126 208 134 202 144 202 H178 L181 190 H158 C147 190 140 183 142 174 C144 169 149 172 156 172 H188 Z' fill='%2301F9C7'/%3E%3C/svg%3E" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
+
   <style>
     /* =====================================================================
        PALETA OFICIAL SNAP DELIVERY & VARIABLES DE DISEÑO
@@ -15,11 +23,11 @@
       --snap-turquoise-dark: #00C9A0;
       --snap-navy: #082046;
       --snap-navy-soft: #0F2E61;
-      --bg-page: #F2F6FC;
+      --bg-page: #EFF5FD;
       --bg-card: #FFFFFF;
       --text-main: #082046;
       --text-muted: #526480;
-      --border-soft: #DCE6F5;
+      --border-soft: #DCE7F7;
       --danger: #DC2626;
       --danger-bg: #FEF2F2;
       --success: #059669;
@@ -27,10 +35,10 @@
       --warning: #D97706;
       --warning-bg: #FFFBEB;
       --whatsapp: #16A34A;
-      --radius-lg: 20px;
+      --radius-lg: 22px;
       --radius-md: 14px;
       --radius-sm: 10px;
-      --shadow-card: 0 8px 24px rgba(8, 32, 70, 0.07);
+      --shadow-card: 0 10px 28px rgba(8, 32, 70, 0.07);
     }
 
     * {
@@ -42,12 +50,12 @@
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-      background-color: var(--bg-page);
+      background: radial-gradient(circle at top right, #E2EEFF 0%, var(--bg-page) 45%, #F5F9FF 100%);
       color: var(--text-main);
       line-height: 1.45;
       min-height: 100vh;
       overflow-x: hidden;
-      padding-bottom: 40px;
+      padding-bottom: 44px;
     }
 
     .hidden {
@@ -55,18 +63,104 @@
     }
 
     /* =====================================================================
+       PANTALLA DE BIENVENIDA ANIMADA (SPLASH MOTIVACIONAL 1.5s)
+       ===================================================================== */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(155deg, #082046 0%, #0051C7 48%, #006AFE 100%);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .splash-overlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-card {
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: splashPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes splashPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes motoFloat {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(5px) translateY(-3px); }
+    }
+
+    .splash-bag-badge {
+      width: 84px;
+      height: 84px;
+      border-radius: 24px;
+      background: var(--snap-turquoise);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 34px rgba(1, 249, 199, 0.35);
+      border: 3px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .splash-moto-stage {
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 12px 22px;
+      box-shadow: 0 12px 30px rgba(8, 32, 70, 0.25);
+      border: 2px solid var(--snap-turquoise);
+      animation: motoFloat 1.6s ease-in-out infinite;
+    }
+
+    .splash-progress {
+      width: 180px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .splash-progress-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--snap-turquoise);
+      transform-origin: left;
+      animation: progressFill 1.5s linear forwards;
+    }
+
+    @keyframes progressFill {
+      from { transform: scaleX(0.08); }
+      to { transform: scaleX(1); }
+    }
+
+    /* =====================================================================
        CABECERA OFICIAL SNAP DELIVERY
        ===================================================================== */
     .app-header {
-      background: linear-gradient(135deg, var(--snap-navy) 0%, #0B2D63 55%, var(--snap-blue) 100%);
+      background: linear-gradient(135deg, var(--snap-navy) 0%, #0A2E66 48%, var(--snap-blue) 100%);
       color: #FFFFFF;
-      padding: 16px 16px 20px;
-      border-bottom-left-radius: 26px;
-      border-bottom-right-radius: 26px;
-      box-shadow: 0 10px 28px rgba(8, 32, 70, 0.22);
+      padding: 16px 16px 22px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 12px 32px rgba(8, 32, 70, 0.24);
       position: sticky;
       top: 0;
       z-index: 40;
+      border-bottom: 2px solid rgba(1, 249, 199, 0.32);
     }
 
     .header-inner {
@@ -92,12 +186,12 @@
     }
 
     .logo-wrap {
-      width: 62px;
-      height: 62px;
-      border-radius: 16px;
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
       background: #006AFE;
       border: 2px solid #01F9C7;
-      box-shadow: 0 4px 14px rgba(1, 249, 199, 0.28);
+      box-shadow: 0 6px 18px rgba(1, 249, 199, 0.32);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -113,14 +207,8 @@
       display: block;
     }
 
-    .logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
     .brand-title {
-      font-size: 1.25rem;
+      font-size: 1.28rem;
       font-weight: 900;
       letter-spacing: 0.4px;
       line-height: 1.1;
@@ -135,7 +223,7 @@
 
     .brand-sub {
       font-size: 0.78rem;
-      color: #CBD5E1;
+      color: #D6E4FF;
       margin-top: 2px;
     }
 
@@ -143,16 +231,16 @@
     .role-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: rgba(8, 32, 70, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(8, 32, 70, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       padding: 4px;
-      border-radius: 14px;
+      border-radius: 15px;
       gap: 4px;
     }
 
     .role-tab {
       border: none;
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 10px 14px;
       font-size: 0.85rem;
       font-weight: 800;
@@ -170,7 +258,7 @@
     .role-tab.active {
       background: var(--snap-turquoise);
       color: var(--snap-navy);
-      box-shadow: 0 4px 12px rgba(1, 249, 199, 0.35);
+      box-shadow: 0 4px 14px rgba(1, 249, 199, 0.4);
     }
 
     /* =====================================================================
@@ -190,17 +278,90 @@
       border-radius: var(--radius-lg);
       border: 1px solid var(--border-soft);
       box-shadow: var(--shadow-card);
-      padding: 16px;
+      padding: 18px;
+    }
+
+    /* =====================================================================
+       TARJETA DESTACADA DE MOTIVACIÓN Y AGRADECIMIENTO (VISTA MOTORIZADO)
+       ===================================================================== */
+    .motivation-banner {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F0F7FF 58%, #E4FFF9 100%);
+      border: 1.5px solid #B7E4FF;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: 0 10px 26px rgba(0, 106, 254, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 680px) {
+      .motivation-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .motivation-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .moto-illustration-badge {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      border: 2px solid var(--snap-turquoise);
+      box-shadow: 0 8px 20px rgba(0, 106, 254, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 6px;
+    }
+
+    .motivation-greeting {
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: var(--snap-navy);
+      line-height: 1.25;
+    }
+
+    .motivation-quote {
+      font-size: 0.83rem;
+      color: #274472;
+      margin-top: 4px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .motivation-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--snap-blue-dark);
+      background: rgba(1, 249, 199, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
     }
 
     /* TARJETA YAPE / PLIN OFICIAL */
     .payment-banner {
-      background: linear-gradient(135deg, #082046 0%, #0D3575 60%, #006AFE 100%);
+      background: linear-gradient(135deg, #082046 0%, #0D3575 58%, #006AFE 100%);
       color: #FFFFFF;
       border-radius: var(--radius-lg);
-      padding: 16px;
-      border: 1.5px solid rgba(1, 249, 199, 0.5);
-      box-shadow: 0 10px 26px rgba(0, 106, 254, 0.18);
+      padding: 16px 18px;
+      border: 1.5px solid rgba(1, 249, 199, 0.55);
+      box-shadow: 0 12px 28px rgba(0, 106, 254, 0.2);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -242,7 +403,7 @@
     }
 
     .yape-number {
-      font-size: 1.55rem;
+      font-size: 1.6rem;
       font-weight: 900;
       letter-spacing: 1px;
       color: var(--snap-turquoise);
@@ -400,14 +561,14 @@
     }
 
     .balance-box {
-      background: linear-gradient(135deg, #F0F7FF 0%, #E1EEFF 100%);
-      border: 1.5px solid #BFD8FF;
+      background: linear-gradient(135deg, #F0F7FF 0%, #DFEDFF 100%);
+      border: 1.5px solid #B6D4FF;
       border-radius: 18px;
       padding: 16px;
     }
 
     .balance-amount {
-      font-size: 2.1rem;
+      font-size: 2.15rem;
       font-weight: 900;
       color: var(--snap-blue);
       line-height: 1.1;
@@ -419,8 +580,8 @@
     }
 
     .info-box {
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      background: #F8FBFF;
+      border: 1px solid #DCE7F7;
       border-radius: 18px;
       padding: 16px;
       display: flex;
@@ -447,9 +608,9 @@
     .kpi-card {
       background: #FFFFFF;
       border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 13px;
-      box-shadow: 0 4px 14px rgba(8, 32, 70, 0.04);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 4px 16px rgba(8, 32, 70, 0.04);
     }
 
     .kpi-label {
@@ -459,7 +620,7 @@
     }
 
     .kpi-val {
-      font-size: 1.3rem;
+      font-size: 1.32rem;
       font-weight: 900;
       color: var(--snap-navy);
       margin-top: 4px;
@@ -653,35 +814,96 @@
 <body>
 
   <!-- ===================================================================== -->
+  <!-- PANTALLA DE BIENVENIDA MOTIVACIONAL AL ABRIR LA APP (1.5 SEGUNDOS)    -->
+  <!-- ===================================================================== -->
+  <div id="welcomeSplashOverlay" class="splash-overlay" role="dialog" aria-label="Bienvenida SNAP DELIVERY">
+    <div class="splash-card">
+      <div class="splash-bag-badge">
+        <!-- Isotipo Oficial Bolsa SNAP Blanca sobre Turquesa -->
+        <svg viewBox="0 0 120 120" width="62" height="62" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M56 36 C60 20 84 20 88 36" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round"/>
+          <path d="M44 35 H92 C97 35 100 39 99 44 L94 76 C93 81 89 84 84 84 H32 C28.5 84 26 81.5 26.5 78.2 C27 75.3 29.5 73.5 32.5 73.5 H43 L44 68.8 H31 C27.5 68.8 25 66.3 25.5 63 C26 60.1 28.5 58.3 31.5 58.3 H42 L43 53.6 H29.5 C26 53.6 23.5 51.1 24 47.8 C24.5 44.9 27 43.1 30 43.1 H41 L42 39.5 H34.5 C31.2 39.5 29 37.3 29.5 34.6 C30 33.1 31.5 35 33.5 35 H44 Z" fill="#FFFFFF"/>
+        </svg>
+      </div>
+
+      <div style="font-size:1.35rem; font-weight:900; letter-spacing:0.4px; line-height:1.2;">
+        ¡Gracias por mover Huaraz con <span style="color:var(--snap-turquoise);">SNAP DELIVERY</span>!
+      </div>
+
+      <div class="splash-moto-stage">
+        <!-- Ilustración Moto Scooter Oficial SNAP (#006AFE y #01F9C7) -->
+        <svg viewBox="0 0 220 140" width="142" height="90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Líneas de velocidad -->
+          <rect x="26" y="74" width="16" height="5" rx="2.5" fill="#01F9C7"/>
+          <rect x="18" y="84" width="24" height="5" rx="2.5" fill="#01F9C7"/>
+          <rect x="30" y="94" width="12" height="5" rx="2.5" fill="#01F9C7"/>
+          <!-- Caja térmica trasera -->
+          <rect x="44" y="24" width="44" height="38" rx="7" fill="#01F9C7"/>
+          <rect x="44" y="34" width="44" height="3.5" fill="#FFFFFF"/>
+          <!-- Parrilla -->
+          <path d="M48 66 H88 M56 66 L64 78" stroke="#006AFE" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Asiento -->
+          <path d="M88 56 H112 C117 56 120 59 120 64 V68 H88 V56 Z" fill="#006AFE"/>
+          <!-- Cuerpo del scooter -->
+          <path d="M54 96 C54 78 68 68 88 68 H118 L138 44 H148 L160 68 C166 78 168 90 168 98 H134 L126 104 H88 L82 96 H54 Z" fill="#006AFE"/>
+          <!-- Detalle curvo turquesa en guardafango trasero -->
+          <path d="M64 88 C68 76 84 74 96 80 C102 83 104 90 102 96" stroke="#01F9C7" stroke-width="4" stroke-linecap="round"/>
+          <!-- Manubrio y faro -->
+          <rect x="130" y="42" width="16" height="6" rx="3" fill="#006AFE"/>
+          <path d="M144 38 H155 C158 38 160 40 160 43 V49 C160 52 158 54 155 54 H144 V38 Z" fill="#006AFE"/>
+          <path d="M155 39 C158 39 160 42 160 46 C160 50 158 53 155 53 Z" fill="#01F9C7"/>
+          <!-- Guardafango delantero -->
+          <path d="M150 86 C158 76 176 76 186 88 L180 92 C172 84 160 84 154 90 Z" fill="#006AFE"/>
+          <!-- Rueda trasera -->
+          <circle cx="72" cy="106" r="18" fill="#006AFE"/>
+          <circle cx="72" cy="106" r="11" fill="#FFFFFF"/>
+          <circle cx="72" cy="106" r="6" fill="#01F9C7"/>
+          <!-- Rueda delantera -->
+          <circle cx="166" cy="106" r="18" fill="#006AFE"/>
+          <circle cx="166" cy="106" r="11" fill="#FFFFFF"/>
+          <circle cx="166" cy="106" r="6" fill="#01F9C7"/>
+        </svg>
+      </div>
+
+      <p style="font-size:0.86rem; color:#DBEAFE; max-width:340px; line-height:1.45;">
+        Tu esfuerzo en cada ruta impulsa nuestro equipo. ¡Que tengas una jornada segura y llena de éxitos!
+      </p>
+
+      <div class="splash-progress">
+        <div class="splash-progress-bar"></div>
+      </div>
+
+      <button type="button" class="btn btn-turquoise" style="margin-top:4px; padding:10px 22px;" onclick="dismissWelcomeSplash()">
+        Entrar a mi Cuenta →
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- CABECERA OFICIAL SNAP DELIVERY                                        -->
   <!-- ===================================================================== -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-box">
         <div class="logo-wrap" id="brandLogoContainer">
-          <!-- Logotipo Oficial SNAP DELIVERY -->
+          <!-- Isotipo Oficial Bolsa SNAP Turquesa sobre Azul -->
           <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Oficial SNAP DELIVERY">
             <rect width="120" height="120" rx="20" fill="#006AFE"/>
-            <!-- Asa superior de la mochila térmica -->
-            <path d="M62 27.5 C64.5 17 81.5 17 84.5 27.5" stroke="#01F9C7" stroke-width="5.2" stroke-linecap="round"/>
-            <!-- Cuerpo mochila térmica #01F9C7 con 4 estelas de velocidad a la izquierda -->
-            <path d="M53 26 H86.5 C89.8 26 91.8 28.4 91.3 31.6 L88.2 51.5 C87.7 54.4 85.4 56.2 82.5 56.2 H46.5 C44.4 56.2 43 54.7 43.3 52.8 C43.6 51.1 45 50 46.8 50 H52.5 L53 47.3 H45.8 C43.7 47.3 42.3 45.8 42.6 43.9 C42.9 42.2 44.3 41.1 46.1 41.1 H51.8 L52.3 38.4 H44.8 C42.7 38.4 41.3 36.9 41.6 35 C41.9 33.3 43.3 32.2 45.1 32.2 H51.2 L51.6 30.2 H47.6 C45.7 30.2 44.5 28.9 44.8 27.3 C45.1 26.4 46 26 47.2 26 H53 Z" fill="#01F9C7"/>
-            <!-- Letras "Snap" en blanco sólido geométrico -->
-            <path d="M23 58.5 H38.2 L37.2 64.8 H26.6 L25.9 68.7 H35.6 C37.3 68.7 38.3 69.9 38 71.7 L36.4 81.8 C36.1 83.7 34.7 85 32.7 85 H17.5 L18.5 78.6 H29.6 L30.3 74.3 H20.5 C18.8 74.3 17.8 73.1 18.1 71.3 L19.6 61.6 C19.9 59.7 21.3 58.5 23 58.5 Z" fill="#FFFFFF"/>
-            <path d="M40.6 65.8 H48.2 L47.9 67.7 H56.8 C58.8 67.7 60 69.1 59.7 71.2 L57.5 85 H50.3 L52.1 73.3 H47.2 L45.4 85 H38.2 L41.2 65.8 Z" fill="#FFFFFF"/>
-            <path d="M64.2 65.8 H78.5 C80.4 65.8 81.5 67.1 81.2 69.1 L78.7 85 H63.2 C61.2 85 60 83.6 60.3 81.5 L61.2 75.9 C61.5 74 62.9 72.8 64.9 72.8 H73.5 L73.9 70.6 H63.4 L64.2 65.8 Z M67.6 77.3 L67.1 80.2 H72.4 L72.9 77.3 H67.6 Z" fill="#FFFFFF" fill-rule="evenodd"/>
-            <path d="M84.2 65.8 H100.2 C102.2 65.8 103.4 67.2 103.1 69.3 L101.1 81.7 C100.8 83.7 99.3 85 97.3 85 H88.4 L87.2 92.4 C86.9 94.1 85.7 95.1 84 95.1 H78.2 L82.8 65.8 Z M90.2 71.4 L88.9 79.4 H94.4 L95.7 71.4 H90.2 Z" fill="#FFFFFF" fill-rule="evenodd"/>
-            <!-- Subtexto "DELIVERY" -->
-            <text x="31.5" y="94.5" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="8.6" letter-spacing="2.2" transform="skewX(-8)">DELIVERY</text>
+            <path d="M56 36 C60 20 84 20 88 36" stroke="#01F9C7" stroke-width="7.5" stroke-linecap="round"/>
+            <path d="M44 35 H92 C97 35 100 39 99 44 L94 76 C93 81 89 84 84 84 H32 C28.5 84 26 81.5 26.5 78.2 C27 75.3 29.5 73.5 32.5 73.5 H43 L44 68.8 H31 C27.5 68.8 25 66.3 25.5 63 C26 60.1 28.5 58.3 31.5 58.3 H42 L43 53.6 H29.5 C26 53.6 23.5 51.1 24 47.8 C24.5 44.9 27 43.1 30 43.1 H41 L42 39.5 H34.5 C31.2 39.5 29 37.3 29.5 34.6 C30 33.1 31.5 35 33.5 35 H44 Z" fill="#01F9C7"/>
+            <text x="60" y="104" text-anchor="middle" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="13.5" letter-spacing="1.6">SNAP</text>
           </svg>
         </div>
         <div>
           <div class="brand-title">SNAP <span>DELIVERY</span></div>
           <div class="brand-sub">Control de Comisiones y Liquidaciones • Huaraz</div>
-          <div style="margin-top:5px; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+          <div style="margin-top:6px; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
             <span id="cloudStatusBadge" class="tag" style="background:rgba(255,255,255,0.16); color:#DBEAFE; font-size:0.7rem;">
               🟢 Sistema Activo
             </span>
+            <button type="button" id="btnInstallPwaHeader" class="tag" style="background:var(--snap-turquoise); color:var(--snap-navy); border:none; cursor:pointer; font-size:0.7rem; padding:4px 10px;" onclick="triggerPwaInstall()">
+              📲 Instalar App
+            </button>
           </div>
         </div>
       </div>
@@ -724,27 +946,91 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- 1. VISTA MOTORIZADO (SOLO LECTURA)                                  -->
+    <!-- 1. VISTA MOTORIZADO (SOLO LECTURA + BIENVENIDA Y MOTIVACIÓN)        -->
     <!-- =================================================================== -->
-    <section id="motorizadoPanel" class="card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-        <div>
-          <h2 style="font-size:1.08rem; font-weight:900; color:var(--snap-navy);">Consulta de Cuenta Individual</h2>
-          <p style="font-size:0.78rem; color:var(--text-muted);">Selecciona tu nombre para ver tu saldo actualizado y movimientos (Solo lectura).</p>
+    <section id="motorizadoPanel" style="display:flex; flex-direction:column; gap:16px;">
+
+      <!-- Tarjeta Destacada de Motivación y Agradecimiento -->
+      <div class="motivation-banner" aria-label="Mensaje de motivación y agradecimiento para motorizados">
+        <div class="motivation-left">
+          <div class="moto-illustration-badge">
+            <!-- Ilustración Vectorial Moto SNAP (#006AFE y #01F9C7) -->
+            <svg viewBox="0 0 220 140" width="64" height="44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="26" y="74" width="16" height="5" rx="2.5" fill="#01F9C7"/>
+              <rect x="18" y="84" width="24" height="5" rx="2.5" fill="#01F9C7"/>
+              <rect x="30" y="94" width="12" height="5" rx="2.5" fill="#01F9C7"/>
+              <rect x="44" y="24" width="44" height="38" rx="7" fill="#01F9C7"/>
+              <rect x="44" y="34" width="44" height="3.5" fill="#FFFFFF"/>
+              <path d="M48 66 H88 M56 66 L64 78" stroke="#006AFE" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M88 56 H112 C117 56 120 59 120 64 V68 H88 V56 Z" fill="#006AFE"/>
+              <path d="M54 96 C54 78 68 68 88 68 H118 L138 44 H148 L160 68 C166 78 168 90 168 98 H134 L126 104 H88 L82 96 H54 Z" fill="#006AFE"/>
+              <path d="M64 88 C68 76 84 74 96 80 C102 83 104 90 102 96" stroke="#01F9C7" stroke-width="4" stroke-linecap="round"/>
+              <rect x="130" y="42" width="16" height="6" rx="3" fill="#006AFE"/>
+              <path d="M144 38 H155 C158 38 160 40 160 43 V49 C160 52 158 54 155 54 H144 V38 Z" fill="#006AFE"/>
+              <path d="M155 39 C158 39 160 42 160 46 C160 50 158 53 155 53 Z" fill="#01F9C7"/>
+              <path d="M150 86 C158 76 176 76 186 88 L180 92 C172 84 160 84 154 90 Z" fill="#006AFE"/>
+              <circle cx="72" cy="106" r="18" fill="#006AFE"/>
+              <circle cx="72" cy="106" r="11" fill="#FFFFFF"/>
+              <circle cx="72" cy="106" r="6" fill="#01F9C7"/>
+              <circle cx="166" cy="106" r="18" fill="#006AFE"/>
+              <circle cx="166" cy="106" r="11" fill="#FFFFFF"/>
+              <circle cx="166" cy="106" r="6" fill="#01F9C7"/>
+            </svg>
+          </div>
+          <div>
+            <div class="motivation-greeting" id="motivationGreetingTitle">¡Gracias por tu entrega y compromiso!</div>
+            <div class="motivation-quote" id="motivationQuoteText">Cada pedido que entregas con rapidez y buena actitud hace crecer a toda la familia SNAP DELIVERY.</div>
+            <div class="motivation-seal">
+              <!-- Mini isotipo bolsa SNAP -->
+              <svg viewBox="0 0 120 120" width="14" height="14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M56 36 C60 20 84 20 88 36" stroke="#006AFE" stroke-width="10" stroke-linecap="round"/>
+                <path d="M44 35 H92 C97 35 100 39 99 44 L94 76 C93 81 89 84 84 84 H32 C28.5 84 26 81.5 26.5 78.2 C27 75.3 29.5 73.5 32.5 73.5 H43 L44 68.8 H31 C27.5 68.8 25 66.3 25.5 63 C26 60.1 28.5 58.3 31.5 58.3 H42 L43 53.6 H29.5 C26 53.6 23.5 51.1 24 47.8 C24.5 44.9 27 43.1 30 43.1 H41 L42 39.5 H34.5 C31.2 39.5 29 37.3 29.5 34.6 C30 33.1 31.5 35 33.5 35 H44 Z" fill="#006AFE"/>
+              </svg>
+              <span>Equipo SNAP DELIVERY • Huaraz</span>
+            </div>
+          </div>
         </div>
-        <span class="tag" style="background:#E0F2FE; color:#0369A1;">👁️ Modo Consulta</span>
+
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-light btn-sm" onclick="cycleMotivationalQuote()">
+            ✨ Otro mensaje
+          </button>
+        </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr; gap:8px;">
-        <input type="text" id="driverQuickFilter" class="input" placeholder="🔎 Filtrar tu nombre rápido..." oninput="filterDriverOptions()" />
-        <select id="driverSelector" class="select" onchange="onDriverSelectChange()" aria-label="Seleccionar motorizado"></select>
-      </div>
+      <!-- Tarjeta Principal de Consulta Individual -->
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:40px; height:40px; border-radius:12px; background:#EEF5FF; border:1px solid #C8DDFB; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <svg viewBox="0 0 220 140" width="32" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="44" y="24" width="44" height="38" rx="7" fill="#01F9C7"/>
+                <path d="M54 96 C54 78 68 68 88 68 H118 L138 44 H148 L160 68 C166 78 168 90 168 98 H134 L126 104 H88 L82 96 H54 Z" fill="#006AFE"/>
+                <circle cx="72" cy="106" r="18" fill="#006AFE"/>
+                <circle cx="72" cy="106" r="8" fill="#01F9C7"/>
+                <circle cx="166" cy="106" r="18" fill="#006AFE"/>
+                <circle cx="166" cy="106" r="8" fill="#01F9C7"/>
+              </svg>
+            </div>
+            <div>
+              <h2 style="font-size:1.08rem; font-weight:900; color:var(--snap-navy);">Consulta de Cuenta Individual</h2>
+              <p style="font-size:0.78rem; color:var(--text-muted);">Selecciona tu nombre para ver tu saldo actualizado y movimientos (Solo lectura).</p>
+            </div>
+          </div>
+          <span class="tag" style="background:#E0F2FE; color:#0369A1;">👁️ Modo Consulta</span>
+        </div>
 
-      <div id="driverAccountDetail" class="driver-hero"></div>
+        <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+          <input type="text" id="driverQuickFilter" class="input" placeholder="🔎 Filtrar tu nombre rápido..." oninput="filterDriverOptions()" />
+          <select id="driverSelector" class="select" onchange="onDriverSelectChange()" aria-label="Seleccionar motorizado"></select>
+        </div>
 
-      <div style="margin-top:16px;">
-        <h3 style="font-size:0.92rem; font-weight:900; color:var(--snap-navy);">Detalle de Movimientos</h3>
-        <div id="driverTxHistory" class="tx-list"></div>
+        <div id="driverAccountDetail" class="driver-hero"></div>
+
+        <div style="margin-top:16px;">
+          <h3 style="font-size:0.92rem; font-weight:900; color:var(--snap-navy);">Detalle de Movimientos</h3>
+          <div id="driverTxHistory" class="tx-list"></div>
+        </div>
       </div>
     </section>
 
@@ -1072,11 +1358,11 @@
     </div>
   </div>
 
-  <!-- 9. MODAL CONFIGURACIÓN DE TARIFAS, LOGO Y PIN -->
+  <!-- 9. MODAL CONFIGURACIÓN DE TARIFAS, MENSAJE FLOTA, LOGO Y PIN -->
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:1.05rem; font-weight:900;">⚙️ Tarifas, Logo y PIN</h3>
+        <h3 style="font-size:1.05rem; font-weight:900;">⚙️ Tarifas, Mensaje Flota y PIN</h3>
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('settingsModal')">✕</button>
       </div>
       <form onsubmit="saveSettings(event)">
@@ -1105,7 +1391,12 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">URL de Logo personalizado (opcional, deja vacío para logo oficial SVG)</label>
+          <label class="form-label">💙 Mensaje especial de bienvenida / motivación para motorizados (opcional)</label>
+          <textarea id="cfgWelcomeQuote" class="input" rows="2" style="resize:vertical; font-size:0.84rem;" placeholder="Ej. ¡Gracias equipo por dar lo mejor en cada entrega en Huaraz!"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">URL de Logo personalizado (opcional, deja vacío para isotipo oficial SNAP)</label>
           <input type="url" id="cfgLogoUrl" class="input" placeholder="https://..." />
         </div>
 
@@ -1151,8 +1442,8 @@
 
       <form onsubmit="saveCustomFirebaseConfig(event)">
         <div class="form-group">
-          <label class="form-label">URL de Firebase Realtime Database (opcional)</label>
-          <textarea id="fbSingleSmartInput" class="input" rows="2" style="font-family:monospace; font-size:0.8rem; resize:vertical;" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com"></textarea>
+          <label class="form-label">URL de Firebase Realtime Database</label>
+          <textarea id="fbSingleSmartInput" class="input" rows="2" style="font-family:monospace; font-size:0.8rem; resize:vertical;" placeholder="https://snap-control-personal-default-rtdb.firebaseio.com"></textarea>
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
@@ -1164,7 +1455,7 @@
     </div>
   </div>
 
-  <!-- 11. MODAL DE CONFIRMACIÓN PERSONALIZADO (SIN ALERT/CONFIRM NATIVO) -->
+  <!-- 11. MODAL DE CONFIRMACIÓN PERSONALIZADO -->
   <div id="confirmActionModal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:380px;">
       <h3 id="confirmModalTitle" style="font-size:1.05rem; font-weight:900; margin-bottom:8px;">Confirmar acción</h3>
@@ -1203,24 +1494,6 @@
     </div>
   </div>
 
-  <!-- 13. MODAL ASISTENTE PARA ENVIAR LINK A MOTORIZADOS Y ADMINISTRADOR -->
-  <div id="shareGuideModal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:480px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="font-size:1.05rem; font-weight:900;">📤 Publicar Gratis (S/ 0.00) y Enviar Link</h3>
-        <button type="button" class="btn btn-light btn-sm" onclick="closeModal('shareGuideModal')">✕</button>
-      </div>
-
-      <div style="background:#F0F7FF; border:1px solid #BFD8FF; border-radius:14px; padding:11px 12px; margin-bottom:12px; font-size:0.78rem; color:#082046; line-height:1.45;">
-        <div style="font-weight:900; margin-bottom:5px;">🆓 Opciones 100 % Gratis para siempre (sin tarjeta ni pagos):</div>
-        <div style="margin-bottom:6px;">
-          <strong>Opción A — GitHub Pages (Recomendada desde celular):</strong><br/>
-          1. Entra gratis a <strong>github.com</strong> → toca <strong>+ New repository</strong> (ej. <code>snap-comisiones</code>) → <strong>Create repository</strong>.<br/>
-          2. Toca <strong>creating a new file</strong>, pon de nombre <code>index.html</code>, pega el código copiado abajo y guarda.<br/>
-          3. Entra a <strong>Settings &gt; Pages</strong>, elige la rama <strong>main</strong> y guarda. Tu link será <code>https://tuusuario.github.io/snap-comisiones/</code>.
-        </div>
-        <div>
-          <strong>Opción B — Neocities (Súper rápido):</strong><br/>
   <!-- 13. MODAL COMPARTIR ENLACE POR WHATSAPP -->
   <div id="shareGuideModal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:440px;">
@@ -1245,6 +1518,27 @@
     </div>
   </div>
 
+  <!-- 14. MODAL INSTRUCCIONES INSTALAR APP EN CELULAR -->
+  <div id="installHelpModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:420px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:1.05rem; font-weight:900;">📲 Instalar SNAP Comisiones en tu Celular</h3>
+        <button type="button" class="btn btn-light btn-sm" onclick="closeModal('installHelpModal')">✕</button>
+      </div>
+      <div style="font-size:0.84rem; color:var(--text-main); line-height:1.55; display:flex; flex-direction:column; gap:10px;">
+        <div style="background:#F0F7FF; border:1px solid #BFD8FF; border-radius:12px; padding:10px 12px;">
+          <strong>🤖 En Android (Chrome):</strong><br/>
+          Toca los <strong>3 puntos (⋮)</strong> arriba a la derecha y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.
+        </div>
+        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:10px 12px;">
+          <strong>🍎 En iPhone (Safari):</strong><br/>
+          Toca el botón <strong>Compartir (□↑)</strong> en la barra inferior y elige <strong>"Agregar a inicio"</strong>.
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="closeModal('installHelpModal')">Entendido</button>
+    </div>
+  </div>
+
   <!-- TOAST DE MENSAJES -->
   <div id="toastBox" class="toast hidden" role="status" aria-live="polite"></div>
 
@@ -1254,8 +1548,17 @@
   <script>
     const STORAGE_KEY = 'snap_delivery_control_v9';
     const CUSTOM_FB_KEY = 'snap_delivery_custom_firebase_v2';
+    const LAST_SELECTED_DRV_KEY = 'snap_last_selected_driver_id';
     const AUTHORIZED_RECOVERY_PHONES = ['914331914', '914331212', '945543600'];
     const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+    const MOTIVATIONAL_QUOTES = [
+      'Cada pedido que entregas con rapidez y buena actitud hace crecer a toda la familia SNAP DELIVERY.',
+      '¡Gracias por ser el motor de Huaraz! Tu puntualidad y compromiso marcan la diferencia en cada ruta.',
+      'Maneja siempre con precaución. Tu seguridad es lo más importante para nosotros. ¡Excelente jornada!',
+      'Detrás de cada entrega exitosa hay un gran repartidor. ¡Gracias por tu esfuerzo diario en la calle!',
+      'Juntos somos el delivery #1 de Huaraz e Independencia. ¡Mucho éxito y buenas rutas hoy!'
+    ];
 
     const INITIAL_FLEET_NAMES = [
       'Aylin', 'Cristian', 'David', 'Diego', 'Fabian', 'Fredy',
@@ -1264,16 +1567,13 @@
       'Rodrigo', 'Ronal', 'Santiago', 'Victor', 'Vladimir', 'William'
     ];
 
+    /* Isotipo Oficial Bolsa SNAP Turquesa #01F9C7 sobre Azul #006AFE */
     const DEFAULT_SVG_LOGO = `
       <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Oficial SNAP DELIVERY">
         <rect width="120" height="120" rx="20" fill="#006AFE"/>
-        <path d="M62 27.5 C64.5 17 81.5 17 84.5 27.5" stroke="#01F9C7" stroke-width="5.2" stroke-linecap="round"/>
-        <path d="M53 26 H86.5 C89.8 26 91.8 28.4 91.3 31.6 L88.2 51.5 C87.7 54.4 85.4 56.2 82.5 56.2 H46.5 C44.4 56.2 43 54.7 43.3 52.8 C43.6 51.1 45 50 46.8 50 H52.5 L53 47.3 H45.8 C43.7 47.3 42.3 45.8 42.6 43.9 C42.9 42.2 44.3 41.1 46.1 41.1 H51.8 L52.3 38.4 H44.8 C42.7 38.4 41.3 36.9 41.6 35 C41.9 33.3 43.3 32.2 45.1 32.2 H51.2 L51.6 30.2 H47.6 C45.7 30.2 44.5 28.9 44.8 27.3 C45.1 26.4 46 26 47.2 26 H53 Z" fill="#01F9C7"/>
-        <path d="M23 58.5 H38.2 L37.2 64.8 H26.6 L25.9 68.7 H35.6 C37.3 68.7 38.3 69.9 38 71.7 L36.4 81.8 C36.1 83.7 34.7 85 32.7 85 H17.5 L18.5 78.6 H29.6 L30.3 74.3 H20.5 C18.8 74.3 17.8 73.1 18.1 71.3 L19.6 61.6 C19.9 59.7 21.3 58.5 23 58.5 Z" fill="#FFFFFF"/>
-        <path d="M40.6 65.8 H48.2 L47.9 67.7 H56.8 C58.8 67.7 60 69.1 59.7 71.2 L57.5 85 H50.3 L52.1 73.3 H47.2 L45.4 85 H38.2 L41.2 65.8 Z" fill="#FFFFFF"/>
-        <path d="M64.2 65.8 H78.5 C80.4 65.8 81.5 67.1 81.2 69.1 L78.7 85 H63.2 C61.2 85 60 83.6 60.3 81.5 L61.2 75.9 C61.5 74 62.9 72.8 64.9 72.8 H73.5 L73.9 70.6 H63.4 L64.2 65.8 Z M67.6 77.3 L67.1 80.2 H72.4 L72.9 77.3 H67.6 Z" fill="#FFFFFF" fill-rule="evenodd"/>
-        <path d="M84.2 65.8 H100.2 C102.2 65.8 103.4 67.2 103.1 69.3 L101.1 81.7 C100.8 83.7 99.3 85 97.3 85 H88.4 L87.2 92.4 C86.9 94.1 85.7 95.1 84 95.1 H78.2 L82.8 65.8 Z M90.2 71.4 L88.9 79.4 H94.4 L95.7 71.4 H90.2 Z" fill="#FFFFFF" fill-rule="evenodd"/>
-        <text x="31.5" y="94.5" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="8.6" letter-spacing="2.2" transform="skewX(-8)">DELIVERY</text>
+        <path d="M56 36 C60 20 84 20 88 36" stroke="#01F9C7" stroke-width="7.5" stroke-linecap="round"/>
+        <path d="M44 35 H92 C97 35 100 39 99 44 L94 76 C93 81 89 84 84 84 H32 C28.5 84 26 81.5 26.5 78.2 C27 75.3 29.5 73.5 32.5 73.5 H43 L44 68.8 H31 C27.5 68.8 25 66.3 25.5 63 C26 60.1 28.5 58.3 31.5 58.3 H42 L43 53.6 H29.5 C26 53.6 23.5 51.1 24 47.8 C24.5 44.9 27 43.1 30 43.1 H41 L42 39.5 H34.5 C31.2 39.5 29 37.3 29.5 34.6 C30 33.1 31.5 35 33.5 35 H44 Z" fill="#01F9C7"/>
+        <text x="60" y="104" text-anchor="middle" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="13.5" letter-spacing="1.6">SNAP</text>
       </svg>
     `;
 
@@ -1282,7 +1582,11 @@
     /*__SNAP_EMBEDDED_STATE_END__*/
 
     /*__SNAP_EMBEDDED_FB_START__*/
-    const EMBEDDED_CUSTOM_FIREBASE = null;
+    const EMBEDDED_CUSTOM_FIREBASE = {
+      mode: 'rtdb',
+      rtdbUrl: 'https://snap-control-personal-default-rtdb.firebaseio.com',
+      rawInput: 'https://snap-control-personal-default-rtdb.firebaseio.com'
+    };
     /*__SNAP_EMBEDDED_FB_END__*/
 
     let memoryFallbackStorage = {};
@@ -1295,6 +1599,104 @@
     let cloudWriterFn = null;
     let isApplyingRemoteUpdate = false;
     let toastTimeout = null;
+    let deferredInstallPrompt = null;
+    let currentQuoteIndex = new Date().getDate() % MOTIVATIONAL_QUOTES.length;
+
+    /* =====================================================================
+       PANTALLA DE BIENVENIDA Y MENSAJES DE MOTIVACIÓN
+       ===================================================================== */
+    function dismissWelcomeSplash() {
+      const overlay = document.getElementById('welcomeSplashOverlay');
+      if (overlay && !overlay.classList.contains('fade-out')) {
+        overlay.classList.add('fade-out');
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+        }, 420);
+      }
+    }
+
+    function getTimeOfDayGreeting() {
+      const hour = new Date().getHours();
+      if (hour >= 5 && hour < 12) return '¡Buenos días';
+      if (hour >= 12 && hour < 19) return '¡Buenas tardes';
+      return '¡Buenas noches';
+    }
+
+    function updateMotivationCard(selectedDriver) {
+      const titleEl = document.getElementById('motivationGreetingTitle');
+      const quoteEl = document.getElementById('motivationQuoteText');
+      if (!titleEl || !quoteEl) return;
+
+      const timeGreeting = getTimeOfDayGreeting();
+      if (selectedDriver && selectedDriver.name) {
+        const firstName = String(selectedDriver.name).trim().split(/\s+/)[0];
+        titleEl.textContent = `${timeGreeting}, ${firstName}! Gracias por tu entrega y compromiso 🛵`;
+      } else {
+        titleEl.textContent = `${timeGreeting}! Gracias por tu entrega y compromiso 🛵`;
+      }
+
+      const customQuote = appState && appState.settings && String(appState.settings.welcomeQuote || '').trim();
+      if (customQuote) {
+        quoteEl.textContent = customQuote;
+      } else {
+        quoteEl.textContent = MOTIVATIONAL_QUOTES[currentQuoteIndex % MOTIVATIONAL_QUOTES.length];
+      }
+    }
+
+    function cycleMotivationalQuote() {
+      currentQuoteIndex = (currentQuoteIndex + 1) % MOTIVATIONAL_QUOTES.length;
+      const quoteEl = document.getElementById('motivationQuoteText');
+      if (quoteEl) {
+        quoteEl.textContent = MOTIVATIONAL_QUOTES[currentQuoteIndex];
+      }
+      showToast('✨ ¡Gracias por dar lo mejor en cada ruta!');
+    }
+
+    /* =====================================================================
+       CONFIGURACIÓN PWA INSTALABLE (MANIFEST DINÁMICO + ICONO)
+       ===================================================================== */
+    function setupPwaManifest() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#01F9C7"/><path d="M224 176 C236 122 332 122 346 176" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" fill="none"/><path d="M188 172 H356 C374 172 384 185 381 202 L364 316 C361 332 348 342 332 342 H152 C140 342 132 333 134 322 C136 312 144 306 154 306 H186 L189 290 H148 C136 290 128 281 130 270 C132 260 140 254 150 254 H182 L185 238 H142 C130 238 122 229 124 218 C126 208 134 202 144 202 H178 L181 190 H158 C147 190 140 183 142 174 C144 169 149 172 156 172 H188 Z" fill="#FFFFFF"/></svg>`;
+        const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifestObj = {
+          name: 'SNAP DELIVERY - Control de Comisiones',
+          short_name: 'SNAP Comisiones',
+          description: 'Control de comisiones diarias, descansos y liquidaciones de SNAP DELIVERY Huaraz',
+          start_url: window.location.href.split('#')[0],
+          display: 'standalone',
+          background_color: '#082046',
+          theme_color: '#006AFE',
+          orientation: 'portrait',
+          icons: [
+            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const linkEl = document.getElementById('pwaManifestLink');
+        if (linkEl) linkEl.href = manifestUrl;
+      } catch (e) {}
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btnInstallPwaHeader');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+        }).catch(() => {});
+      } else {
+        openModal('installHelpModal');
+      }
+    }
 
     /* =====================================================================
        UTILIDADES DE ALMACENAMIENTO Y FECHAS
@@ -1358,12 +1760,19 @@
         .replace(/'/g, '&#39;');
     }
 
+    function recalculateDriverCodes() {
+      if (!appState || !Array.isArray(appState.drivers)) return;
+      appState.drivers.forEach((drv, index) => {
+        drv.code = String(index + 1).padStart(2, '0');
+      });
+    }
+
     /* =====================================================================
        INICIALIZACIÓN Y SINCRONIZACIÓN DIARIA AUTOMÁTICA
        ===================================================================== */
     function createDefaultState() {
       const today = getTodayISO();
-      const yesterday = addDaysISO(today, -1); // Comienza cobrando desde ayer por defecto
+      const yesterday = addDaysISO(today, -1);
       const drivers = INITIAL_FLEET_NAMES.map((name, index) => {
         const restDay = index % 7;
         const isRestStart = parseLocalDate(yesterday).getDay() === restDay;
@@ -1396,6 +1805,7 @@
           yapeNumber: '914 331 914',
           yapeHolder: 'GERALDINE AGUILAR OSORIO',
           logoUrl: '',
+          welcomeQuote: '',
           adminPin: '1234',
           startDate: yesterday,
           publishedUrl: 'https://vladimirarandabarreto.github.io/snap-comisiones/'
@@ -1439,12 +1849,14 @@
       });
       const isFreshDefault = Number(loaded.updatedAt || 0) === 0;
       appState = loaded;
+      recalculateDriverCodes();
       syncDailyChargesUpTo(getTodayISO(), false, isFreshDefault);
       saveState(false, isFreshDefault);
     }
 
     function saveState(pushToCloud = true, keepZeroTimestamp = false) {
       if (!appState) return;
+      recalculateDriverCodes();
       if (!keepZeroTimestamp) {
         appState.updatedAt = Date.now();
       }
@@ -1464,7 +1876,6 @@
         const dayOfWeek = parseLocalDate(cursor).getDay();
 
         appState.drivers.forEach((drv) => {
-          // Solo suma diariamente mientras el motorizado siga activo (hasta que se vaya)
           if (drv.active === false) return;
           if (drv.endDate && cursor > drv.endDate) return;
 
@@ -1806,7 +2217,8 @@
     function filterDriverOptions() {
       const query = String(document.getElementById('driverQuickFilter').value || '').toLowerCase().trim();
       const sel = document.getElementById('driverSelector');
-      const currentVal = sel.value;
+      const savedLastId = safeGetStorage(LAST_SELECTED_DRV_KEY);
+      const currentVal = sel.value || savedLastId;
 
       const filtered = appState.drivers.filter((d) =>
         d.name.toLowerCase().includes(query) || String(d.code).includes(query)
@@ -1823,6 +2235,10 @@
     }
 
     function onDriverSelectChange() {
+      const sel = document.getElementById('driverSelector');
+      if (sel && sel.value) {
+        safeSetStorage(LAST_SELECTED_DRV_KEY, sel.value);
+      }
       renderDriverDetail();
     }
 
@@ -1835,6 +2251,8 @@
       const detailBox = document.getElementById('driverAccountDetail');
       const txListBox = document.getElementById('driverTxHistory');
       const drv = appState.drivers.find((d) => d.id === sel.value) || appState.drivers[0];
+
+      updateMotivationCard(drv);
 
       if (!drv) {
         detailBox.innerHTML = '<p style="font-size:0.85rem; color:var(--text-muted);">No se encontró ningún motorizado.</p>';
@@ -1850,7 +2268,7 @@
           <div style="font-size:0.76rem; font-weight:800; color:var(--snap-navy); text-transform:uppercase;">Saldo Pendiente Actual</div>
           <div class="balance-amount ${isClear ? 'zero' : ''}">${formatMoney(debt)}</div>
           <div style="font-size:0.78rem; font-weight:700; color:${isClear ? 'var(--success)' : '#1E3A8A'};">
-            ${isClear ? '✅ ¡Estás al día con tus comisiones!' : '📌 Realiza tu Yape o Plin y envía tu captura arriba.'}
+            ${isClear ? '✅ ¡Estás al día con tus comisiones! Gracias por tu compromiso.' : '📌 Realiza tu Yape o Plin y envía tu captura arriba.'}
           </div>
         </div>
         <div class="info-box">
@@ -2053,12 +2471,13 @@
       closeModal('editDriverModal');
       openConfirmDialog(
         'Eliminar Motorizado',
-        `¿Seguro que deseas eliminar a ${drv.name} de la flota? Si solo dejó de trabajar y tiene deuda pendiente, usa "Marcar Salida (Se fue)".`,
+        `¿Seguro que deseas eliminar a ${drv.name} de la flota? La lista se renumerará automáticamente (#01, #02...).`,
         () => {
           appState.drivers = appState.drivers.filter((d) => d.id !== id);
+          recalculateDriverCodes();
           saveState(true);
           renderAll();
-          showToast(`🗑️ ${drv.name} eliminado de la flota`);
+          showToast(`🗑️ ${drv.name} eliminado y flota renumerada`);
         }
       );
     }
@@ -2076,7 +2495,6 @@
 
     function getFineAmountForDate(isoDate) {
       const dow = parseLocalDate(isoDate).getDay();
-      // Viernes (5), Sábado (6), Domingo (0) => multa fin de semana (S/ 50)
       const isWeekend = dow === 5 || dow === 6 || dow === 0;
       return isWeekend
         ? Number(appState.settings.fineWeekend || 50)
@@ -2102,7 +2520,6 @@
       const note = String(document.getElementById('absNote').value || '').trim();
       const fine = getFineAmountForDate(dateVal);
 
-      // Reemplaza el cobro diario o descanso de esa fecha para no cobrar doble ese día
       drv.transactions = (drv.transactions || []).filter(
         (tx) => !(tx.date === dateVal && (tx.type === 'daily' || tx.type === 'rest'))
       );
@@ -2296,12 +2713,13 @@
         ]
       });
 
+      recalculateDriverCodes();
       document.getElementById('newDrvName').value = '';
       document.getElementById('newDrvPhone').value = '';
       saveState(true);
       closeModal('addDriverModal');
       renderAll();
-      showToast(`🛵 ${name} agregado a la flota`);
+      showToast(`🛵 #${String(nextNum).padStart(2, '0')} ${name} agregado a la flota`);
     }
 
     function openSettingsModal() {
@@ -2311,6 +2729,7 @@
       document.getElementById('cfgFineWeekend').value = s.fineWeekend;
       document.getElementById('cfgYapeNumber').value = s.yapeNumber || '914 331 914';
       document.getElementById('cfgYapeHolder').value = s.yapeHolder || 'GERALDINE AGUILAR OSORIO';
+      document.getElementById('cfgWelcomeQuote').value = s.welcomeQuote || '';
       document.getElementById('cfgLogoUrl').value = s.logoUrl || '';
       document.getElementById('cfgNewPin1').value = '';
       document.getElementById('cfgNewPin2').value = '';
@@ -2339,13 +2758,14 @@
       appState.settings.fineWeekend = Number(document.getElementById('cfgFineWeekend').value || 50);
       appState.settings.yapeNumber = String(document.getElementById('cfgYapeNumber').value || '914 331 914').trim();
       appState.settings.yapeHolder = String(document.getElementById('cfgYapeHolder').value || 'GERALDINE AGUILAR OSORIO').trim();
+      appState.settings.welcomeQuote = String(document.getElementById('cfgWelcomeQuote').value || '').trim();
       appState.settings.logoUrl = String(document.getElementById('cfgLogoUrl').value || '').trim();
 
       saveState(true, false);
       applyBrandAppearance();
       closeModal('settingsModal');
       renderAll();
-      showToast(p1 ? '✅ Contraseña PIN y tarifas guardadas' : '✅ Configuración guardada correctamente');
+      showToast(p1 ? '✅ Contraseña PIN y configuración guardadas' : '✅ Configuración guardada correctamente');
     }
 
     function openShareGuideModal() {
@@ -2372,7 +2792,7 @@
       if (targetRole === 'drivers') {
         text =
           `🛵 *CONTROL DE COMISIONES - SNAP DELIVERY*\n` +
-          `Equipo, aquí pueden revisar su saldo diario, su día de descanso y sus movimientos en tiempo real:\n` +
+          `Equipo, gracias por su compromiso diario. Aquí pueden revisar su saldo, su día de descanso y sus movimientos en tiempo real:\n` +
           `🔗 ${urlVal}\n\n` +
           `📲 *Pagos por Yape / Plin:* ${yapeNum} (${holder})\n` +
           `Recuerden seleccionar su nombre en *Vista Motorizado* y enviar su captura por WhatsApp al realizar su pago.`;
@@ -2398,7 +2818,7 @@
     }
 
     /* =====================================================================
-       REPORTES WHATSAPP Y DESCARGA DE SISTEMA (.HTML / .JSON)
+       REPORTES WHATSAPP Y RESPALDOS (.JSON)
        ===================================================================== */
     function sendDriverWhatsApp(drvId) {
       const drv = appState.drivers.find((d) => d.id === drvId);
@@ -2412,7 +2832,7 @@
         `Tu saldo pendiente de comisiones al *${formatDisplayDate(appState.lastSyncedDate)}* es de: *${formatMoney(debt)}*.\n\n` +
         `📲 Yape / Plin: *${yapeNum}*\n` +
         `👤 Titular: *${holder}*\n` +
-        `Por favor envíanos tu captura de pago por este medio. ¡Gracias!`;
+        `Por favor envíanos tu captura de pago por este medio. ¡Gracias por tu gran trabajo!`;
 
       const cleanPhone = String(drv.phone || '').replace(/\D/g, '');
       const waUrl = cleanPhone
@@ -2453,82 +2873,6 @@
       }
     }
 
-    function buildStandaloneHtmlSource() {
-      const adminPanelEl = document.getElementById('adminPanel');
-      const driverPanelEl = document.getElementById('motorizadoPanel');
-      const wasAdminVisible = !adminPanelEl.classList.contains('hidden');
-
-      adminPanelEl.classList.add('hidden');
-      driverPanelEl.classList.remove('hidden');
-
-      let htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-
-      if (wasAdminVisible) {
-        adminPanelEl.classList.remove('hidden');
-        driverPanelEl.classList.add('hidden');
-      }
-
-      const serializedState = JSON.stringify(appState).replace(/</g, '\\u003c');
-      const activeFb = getActiveCustomFirebaseConfig();
-      const serializedFb = activeFb ? JSON.stringify(activeFb).replace(/</g, '\\u003c') : 'null';
-
-      htmlSource = htmlSource.replace(
-        /\/\*__SNAP_EMBEDDED_STATE_START__\*\/[\s\S]*?\/\*__SNAP_EMBEDDED_STATE_END__\*\//,
-        `/*__SNAP_EMBEDDED_STATE_START__*/\n    const EMBEDDED_INITIAL_STATE = ${serializedState};\n    /*__SNAP_EMBEDDED_STATE_END__*/`
-      );
-
-      htmlSource = htmlSource.replace(
-        /\/\*__SNAP_EMBEDDED_FB_START__\*\/[\s\S]*?\/\*__SNAP_EMBEDDED_FB_END__\*\//,
-        `/*__SNAP_EMBEDDED_FB_START__*/\n    const EMBEDDED_CUSTOM_FIREBASE = ${serializedFb};\n    /*__SNAP_EMBEDDED_FB_END__*/`
-      );
-
-      return htmlSource;
-    }
-
-    function copyStandaloneHtmlCode() {
-      try {
-        const htmlSource = buildStandaloneHtmlSource();
-        const ta = document.createElement('textarea');
-        ta.value = htmlSource;
-        document.body.appendChild(ta);
-        ta.select();
-        ta.setSelectionRange(0, htmlSource.length);
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok) {
-          showToast('📋 Código HTML completo copiado. Pégalo en GitHub o Neocities.');
-        } else if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(htmlSource)
-            .then(() => showToast('📋 Código HTML completo copiado. Pégalo en GitHub o Neocities.'))
-            .catch(() => showToast('Usa el botón Descargar index.html', 'error'));
-        } else {
-          showToast('Usa el botón Descargar index.html', 'error');
-        }
-      } catch (err) {
-        showToast('Error al copiar el código HTML', 'error');
-      }
-    }
-
-    function downloadStandaloneSystem() {
-      try {
-        const htmlSource = buildStandaloneHtmlSource();
-        const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'index.html';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-
-        showToast('📥 Descargando index.html listo para publicar gratis...');
-      } catch (err) {
-        console.error('Error al descargar HTML:', err);
-        showToast('Error al generar el archivo descargable', 'error');
-      }
-    }
-
     function exportJsonBackup() {
       try {
         const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -2561,6 +2905,7 @@
             throw new Error('Formato inválido');
           }
           appState = parsed;
+          recalculateDriverCodes();
           saveState(true);
           renderAll();
           showToast('✅ Base de datos restaurada correctamente');
@@ -2573,7 +2918,7 @@
     }
 
     /* =====================================================================
-       CONFIGURACIÓN DE CONEXIÓN FIREBASE EN 1 PASO
+       CONFIGURACIÓN DE CONEXIÓN FIREBASE EN TIEMPO REAL
        ===================================================================== */
     function getActiveCustomFirebaseConfig() {
       const raw = safeGetStorage(CUSTOM_FB_KEY);
@@ -2646,7 +2991,7 @@
       const parsed = parseSmartFirebaseInput(rawVal);
 
       if (!parsed) {
-        showToast('Pega un enlace válido de Firebase (https://...firebaseio.com) o el bloque firebaseConfig.', 'error');
+        showToast('Pega un enlace válido de Firebase (https://...firebaseio.com).', 'error');
         return;
       }
 
@@ -2663,7 +3008,7 @@
       const inputEl = document.getElementById('fbSingleSmartInput');
       if (inputEl) inputEl.value = '';
       closeModal('cloudModal');
-      showToast('Restaurado a la nube integrada.');
+      showToast('Restaurado a la nube predeterminada.');
       if (typeof window.initFirebaseRealtimeBridge === 'function') {
         window.initFirebaseRealtimeBridge();
       }
@@ -2709,6 +3054,7 @@
       if (remoteTs > localTs) {
         isApplyingRemoteUpdate = true;
         appState = remoteData;
+        recalculateDriverCodes();
         safeSetStorage(STORAGE_KEY, JSON.stringify(appState));
         applyBrandAppearance();
         renderAll();
@@ -2759,10 +3105,12 @@
       }
     }
 
-    // Arranque inmediato en 0 milisegundos + revisión automática si cambia el día
+    // Arranque inmediato en 0 milisegundos + cierre automático de splash en 1.5s
+    setupPwaManifest();
     loadState();
     applyBrandAppearance();
     renderAll();
+    setTimeout(dismissWelcomeSplash, 1500);
     setInterval(() => {
       if (appState && syncDailyChargesUpTo(getTodayISO(), false) > 0) {
         renderAll();
@@ -2902,6 +3250,16 @@
         if (!firebaseConfig || !firebaseConfig.apiKey) {
           setStatus('local', '⚪ Modo local activo');
           return;
+        }
+
+        activeFbApp = initializeApp(firebaseConfig, 'snap-cloud-' + Date.now());
+        const auth = getAuth(activeFbApp);
+        const db = getFirestore(activeFbApp);
+
+        if (usingBuiltIn && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
         }
 
         const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'snap-delivery-huaraz';
