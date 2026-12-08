@@ -1,822 +1,8 @@
 <!DOCTYPE html>
-<html lang="es"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNDI4MDk0ODI5ODA0MDA1NjA3NCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2JjYTE0ZDQ0Nzg0YjM0NGZfaW5kZXguaHRtbC0xODcifSwiZXhwIjoxNzk2NzE4NTAxLCJpYXQiOjE3OTY3MTQ5MDEsImFsZyI6IlJTMjU2In0.LZENtitvJ6BGgLhHi6o2mOwrXjVEX1MNIFAfx4OvDUro2ulDnZGEMECwWNdMwlTzWOFkUBER-0PdoSus0kKzoBEYvuND2ydIP2OSsRJSX2LcUPJQuc6u_rN9FpyhDhWl3uqGcX2mXOSsmMfhE-ZMlKVGNL3xEWsAwgIzdx1EH72G-lhZpd3yBtjeflKiuPyqhawa89tfp8_Lxah5hLaUNc-64EyY03RmHg-9BDsYpI63UGiELbBmsP6GqmO1ZCWKX44MoGDZTKv7rZMe7tTOJ2gEeBXG10cbF3OfutIQOeYI3VTNY8r0-Uu9K1kHbMBrg81W4JDkvTkAjQj7caiWkQ","c_bca14d44784b344f_index.html-187")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SNAP DELIVERY - Control de Comisiones y Liquidaciones</title>
   <style>
     /* =====================================================================
@@ -1473,31 +659,38 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <div class="header-inner">
       <div class="brand-box">
         <div class="logo-wrap" id="brandLogoContainer">
-      <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Oficial SNAP DELIVERY">
-        <rect width="120" height="120" rx="20" fill="#006AFE"></rect>
-        <path d="M62 27.5 C64.5 17 81.5 17 84.5 27.5" stroke="#01F9C7" stroke-width="5.2" stroke-linecap="round"></path>
-        <path d="M53 26 H86.5 C89.8 26 91.8 28.4 91.3 31.6 L88.2 51.5 C87.7 54.4 85.4 56.2 82.5 56.2 H46.5 C44.4 56.2 43 54.7 43.3 52.8 C43.6 51.1 45 50 46.8 50 H52.5 L53 47.3 H45.8 C43.7 47.3 42.3 45.8 42.6 43.9 C42.9 42.2 44.3 41.1 46.1 41.1 H51.8 L52.3 38.4 H44.8 C42.7 38.4 41.3 36.9 41.6 35 C41.9 33.3 43.3 32.2 45.1 32.2 H51.2 L51.6 30.2 H47.6 C45.7 30.2 44.5 28.9 44.8 27.3 C45.1 26.4 46 26 47.2 26 H53 Z" fill="#01F9C7"></path>
-        <path d="M23 58.5 H38.2 L37.2 64.8 H26.6 L25.9 68.7 H35.6 C37.3 68.7 38.3 69.9 38 71.7 L36.4 81.8 C36.1 83.7 34.7 85 32.7 85 H17.5 L18.5 78.6 H29.6 L30.3 74.3 H20.5 C18.8 74.3 17.8 73.1 18.1 71.3 L19.6 61.6 C19.9 59.7 21.3 58.5 23 58.5 Z" fill="#FFFFFF"></path>
-        <path d="M40.6 65.8 H48.2 L47.9 67.7 H56.8 C58.8 67.7 60 69.1 59.7 71.2 L57.5 85 H50.3 L52.1 73.3 H47.2 L45.4 85 H38.2 L41.2 65.8 Z" fill="#FFFFFF"></path>
-        <path d="M64.2 65.8 H78.5 C80.4 65.8 81.5 67.1 81.2 69.1 L78.7 85 H63.2 C61.2 85 60 83.6 60.3 81.5 L61.2 75.9 C61.5 74 62.9 72.8 64.9 72.8 H73.5 L73.9 70.6 H63.4 L64.2 65.8 Z M67.6 77.3 L67.1 80.2 H72.4 L72.9 77.3 H67.6 Z" fill="#FFFFFF" fill-rule="evenodd"></path>
-        <path d="M84.2 65.8 H100.2 C102.2 65.8 103.4 67.2 103.1 69.3 L101.1 81.7 C100.8 83.7 99.3 85 97.3 85 H88.4 L87.2 92.4 C86.9 94.1 85.7 95.1 84 95.1 H78.2 L82.8 65.8 Z M90.2 71.4 L88.9 79.4 H94.4 L95.7 71.4 H90.2 Z" fill="#FFFFFF" fill-rule="evenodd"></path>
-        <text x="31.5" y="94.5" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="8.6" letter-spacing="2.2" transform="skewX(-8)">DELIVERY</text>
-      </svg>
-    </div>
+          <!-- Logotipo Oficial SNAP DELIVERY -->
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Oficial SNAP DELIVERY">
+            <rect width="120" height="120" rx="20" fill="#006AFE"/>
+            <!-- Asa superior de la mochila térmica -->
+            <path d="M62 27.5 C64.5 17 81.5 17 84.5 27.5" stroke="#01F9C7" stroke-width="5.2" stroke-linecap="round"/>
+            <!-- Cuerpo mochila térmica #01F9C7 con 4 estelas de velocidad a la izquierda -->
+            <path d="M53 26 H86.5 C89.8 26 91.8 28.4 91.3 31.6 L88.2 51.5 C87.7 54.4 85.4 56.2 82.5 56.2 H46.5 C44.4 56.2 43 54.7 43.3 52.8 C43.6 51.1 45 50 46.8 50 H52.5 L53 47.3 H45.8 C43.7 47.3 42.3 45.8 42.6 43.9 C42.9 42.2 44.3 41.1 46.1 41.1 H51.8 L52.3 38.4 H44.8 C42.7 38.4 41.3 36.9 41.6 35 C41.9 33.3 43.3 32.2 45.1 32.2 H51.2 L51.6 30.2 H47.6 C45.7 30.2 44.5 28.9 44.8 27.3 C45.1 26.4 46 26 47.2 26 H53 Z" fill="#01F9C7"/>
+            <!-- Letras "Snap" en blanco sólido geométrico -->
+            <path d="M23 58.5 H38.2 L37.2 64.8 H26.6 L25.9 68.7 H35.6 C37.3 68.7 38.3 69.9 38 71.7 L36.4 81.8 C36.1 83.7 34.7 85 32.7 85 H17.5 L18.5 78.6 H29.6 L30.3 74.3 H20.5 C18.8 74.3 17.8 73.1 18.1 71.3 L19.6 61.6 C19.9 59.7 21.3 58.5 23 58.5 Z" fill="#FFFFFF"/>
+            <path d="M40.6 65.8 H48.2 L47.9 67.7 H56.8 C58.8 67.7 60 69.1 59.7 71.2 L57.5 85 H50.3 L52.1 73.3 H47.2 L45.4 85 H38.2 L41.2 65.8 Z" fill="#FFFFFF"/>
+            <path d="M64.2 65.8 H78.5 C80.4 65.8 81.5 67.1 81.2 69.1 L78.7 85 H63.2 C61.2 85 60 83.6 60.3 81.5 L61.2 75.9 C61.5 74 62.9 72.8 64.9 72.8 H73.5 L73.9 70.6 H63.4 L64.2 65.8 Z M67.6 77.3 L67.1 80.2 H72.4 L72.9 77.3 H67.6 Z" fill="#FFFFFF" fill-rule="evenodd"/>
+            <path d="M84.2 65.8 H100.2 C102.2 65.8 103.4 67.2 103.1 69.3 L101.1 81.7 C100.8 83.7 99.3 85 97.3 85 H88.4 L87.2 92.4 C86.9 94.1 85.7 95.1 84 95.1 H78.2 L82.8 65.8 Z M90.2 71.4 L88.9 79.4 H94.4 L95.7 71.4 H90.2 Z" fill="#FFFFFF" fill-rule="evenodd"/>
+            <!-- Subtexto "DELIVERY" -->
+            <text x="31.5" y="94.5" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="8.6" letter-spacing="2.2" transform="skewX(-8)">DELIVERY</text>
+          </svg>
+        </div>
         <div>
           <div class="brand-title">SNAP <span>DELIVERY</span></div>
           <div class="brand-sub">Control de Comisiones y Liquidaciones • Huaraz</div>
           <div style="margin-top:5px; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-            <span id="cloudStatusBadge" class="tag" style="background: rgba(1, 249, 199, 0.22); color: rgb(1, 249, 199); font-size: 0.7rem;">🟢 En vivo • Nube conectada</span>
+            <span id="cloudStatusBadge" class="tag" style="background:rgba(255,255,255,0.16); color:#DBEAFE; font-size:0.7rem;">
+              🟢 Sistema Activo
+            </span>
           </div>
         </div>
       </div>
 
       <nav class="role-tabs" aria-label="Selector de vista">
-        <button type="button" id="tabDriverBtn" class="role-tab" onclick="switchRole('driver')">
+        <button type="button" id="tabDriverBtn" class="role-tab active" onclick="switchRole('driver')">
           🛵 Vista Motorizado
         </button>
-        <button type="button" id="tabAdminBtn" class="role-tab active" onclick="switchRole('admin')">
+        <button type="button" id="tabAdminBtn" class="role-tab" onclick="switchRole('admin')">
           🔐 Administración
         </button>
       </nav>
@@ -1543,46 +736,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       </div>
 
       <div style="display:grid; grid-template-columns:1fr; gap:8px;">
-        <input type="text" id="driverQuickFilter" class="input" placeholder="🔎 Filtrar tu nombre rápido..." oninput="filterDriverOptions()">
-        <select id="driverSelector" class="select" onchange="onDriverSelectChange()" aria-label="Seleccionar motorizado"><option value="drv_1">#01 • Aylin (S/ 7.00)</option><option value="drv_2">#02 • Cristian (S/ 14.00)</option><option value="drv_3">#03 • David (S/ 7.00)</option><option value="drv_4">#04 • Diego (S/ 14.00)</option><option value="drv_5">#05 • Fabian (S/ 14.00)</option><option value="drv_6">#06 • Fredy (S/ 14.00)</option><option value="drv_7">#07 • Geyner (S/ 14.00)</option><option value="drv_8">#08 • Grover (S/ 14.00)</option><option value="drv_9">#09 • Henrry (S/ 7.00)</option><option value="drv_10">#10 • Johan (S/ 7.00)</option><option value="drv_11">#11 • Jose (S/ 14.00)</option><option value="drv_12">#12 • Kenet (S/ 14.00)</option><option value="drv_13">#13 • Lucho (S/ 14.00)</option><option value="drv_14">#14 • Luis (S/ 14.00)</option><option value="drv_15">#15 • Maycol (S/ 14.00)</option><option value="drv_16">#16 • Pepe (S/ 7.00)</option><option value="drv_17">#17 • Rivaldo (S/ 7.00)</option><option value="drv_18">#18 • Roberto (S/ 14.00)</option><option value="drv_19">#19 • Rodrigo (S/ 14.00)</option><option value="drv_20">#20 • Ronal (S/ 14.00)</option><option value="drv_21">#21 • Santiago (S/ 14.00)</option><option value="drv_22">#22 • Victor (S/ 14.00)</option><option value="drv_23">#23 • Vladimir (S/ 7.00)</option><option value="drv_24">#24 • William (S/ 7.00)</option></select>
+        <input type="text" id="driverQuickFilter" class="input" placeholder="🔎 Filtrar tu nombre rápido..." oninput="filterDriverOptions()" />
+        <select id="driverSelector" class="select" onchange="onDriverSelectChange()" aria-label="Seleccionar motorizado"></select>
       </div>
 
-      <div id="driverAccountDetail" class="driver-hero">
-        <div class="balance-box">
-          <div style="font-size:0.76rem; font-weight:800; color:var(--snap-navy); text-transform:uppercase;">Saldo Pendiente Actual</div>
-          <div class="balance-amount ">S/ 7.00</div>
-          <div style="font-size:0.78rem; font-weight:700; color:#1E3A8A;">
-            📌 Realiza tu Yape o Plin y envía tu captura arriba.
-          </div>
-        </div>
-        <div class="info-box">
-          <div style="font-size:0.95rem; font-weight:900; color:var(--snap-navy);">🛵 #01 • Aylin</div>
-          <div style="font-size:0.8rem; color:var(--text-muted);">📅 <strong>Régimen:</strong> Descansa: Lunes</div>
-          <div style="font-size:0.8rem; color:var(--text-muted);">🚀 <strong>Inicio cobros:</strong> Lunes 07/12/2026</div>
-          <div style="font-size:0.8rem; color:var(--text-muted);">💵 <strong>Comisión diaria:</strong> S/ 7.00 / día laborable (Suma diario)</div>
-          <div style="font-size:0.78rem; color:var(--text-muted);">⚠️ <strong>Multa falta:</strong> S/ 30.00 (Lun–Jue) • S/ 50.00 (Vie–Dom)</div>
-        </div>
-      </div>
+      <div id="driverAccountDetail" class="driver-hero"></div>
 
       <div style="margin-top:16px;">
         <h3 style="font-size:0.92rem; font-weight:900; color:var(--snap-navy);">Detalle de Movimientos</h3>
-        <div id="driverTxHistory" class="tx-list">
-            <div class="tx-item">
-              <div>
-                <div class="tx-title">Comisión diaria de operación</div>
-                <div class="tx-sub">Martes 08/12/2026</div>
-              </div>
-              <div class="tx-amount tx-plus">+S/ 7.00</div>
-            </div>
-          
-            <div class="tx-item">
-              <div>
-                <div class="tx-title">Día de descanso semanal</div>
-                <div class="tx-sub">Lunes 07/12/2026</div>
-              </div>
-              <div class="tx-amount tx-zero">S/ 0.00</div>
-            </div>
-          </div>
+        <div id="driverTxHistory" class="tx-list"></div>
       </div>
     </section>
 
@@ -1595,7 +757,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Deuda Total Flota</div>
-          <div class="kpi-val" id="kpiTotalDebt" style="color:#DC2626;">S/ 280.00</div>
+          <div class="kpi-val" id="kpiTotalDebt" style="color:#DC2626;">S/ 0.00</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Cobrado / Liquidado</div>
@@ -1603,11 +765,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Motorizados Activos</div>
-          <div class="kpi-val" id="kpiActiveDrivers">24 / 24</div>
+          <div class="kpi-val" id="kpiActiveDrivers">0</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Fecha Operativa</div>
-          <div class="kpi-val" id="kpiCurrentDate" style="font-size:1.05rem;">Martes 08/12/2026</div>
+          <div class="kpi-val" id="kpiCurrentDate" style="font-size:1.05rem;">--</div>
         </div>
       </div>
 
@@ -1619,25 +781,21 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
 
         <div class="toolbar">
-          <button type="button" class="btn btn-turquoise" onclick="downloadStandaloneSystem()">📥 Descargar Sistema (.html)</button>
-          <button type="button" class="btn btn-whatsapp" onclick="openShareGuideModal()">📤 Enviar Link a Flota y Admin</button>
-          <button type="button" class="btn btn-light" onclick="openStartDateModal()">📅 Inicio Operaciones: <span id="toolbarStartDateLabel">Lunes 07/12/2026</span></button>
+          <button type="button" class="btn btn-whatsapp" onclick="openShareGuideModal()">📲 Compartir Link WSP</button>
+          <button type="button" class="btn btn-light" onclick="openStartDateModal()">📅 Inicio Operaciones: <span id="toolbarStartDateLabel">--</span></button>
           <button type="button" class="btn btn-primary" onclick="simulateNextDay()">⏩ Simular / Adelantar Día</button>
           <button type="button" class="btn btn-whatsapp" onclick="copyFleetWhatsAppReport()">📋 Copiar Reporte Flota WSP</button>
-          <button type="button" class="btn btn-light" onclick="openCloudModal()">☁️ Conexión Firebase</button>
           <button type="button" class="btn btn-navy" onclick="openModal('addDriverModal')">+ Agregar Motorizado</button>
-          <button type="button" class="btn btn-light" onclick="openSettingsModal()">⚙️ Tarifas, Logo y PIN</button>
-          <button type="button" class="btn btn-light" onclick="exportJsonBackup()">💾 Exportar Respaldo (.json)</button>
-          <button type="button" class="btn btn-light" onclick="triggerJsonRestore()">📂 Restaurar Respaldo (.json)</button>
+          <button type="button" class="btn btn-light" onclick="openSettingsModal()">⚙️ Configuración y PIN</button>
           <button type="button" class="btn btn-danger-soft" onclick="lockAdmin()">🔒 Cerrar Sesión Admin</button>
         </div>
-        <input type="file" id="jsonRestoreInput" accept=".json,application/json" class="hidden" onchange="handleJsonRestoreFile(event)">
+        <input type="file" id="jsonRestoreInput" accept=".json,application/json" class="hidden" onchange="handleJsonRestoreFile(event)" />
       </div>
 
       <!-- Buscador y Lista de Flota -->
       <div class="card">
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <input type="text" id="adminSearchInput" class="input" style="flex:1; min-width:200px;" placeholder="🔎 Buscar motorizado por nombre o apellido..." oninput="filterAdminDrivers()">
+          <input type="text" id="adminSearchInput" class="input" style="flex:1; min-width:200px;" placeholder="🔎 Buscar motorizado por nombre o apellido..." oninput="filterAdminDrivers()" />
           <select id="adminDebtFilter" class="select" style="width:auto; min-width:170px;" onchange="filterAdminDrivers()">
             <option value="all">Todos los estados</option>
             <option value="debt">Con deuda pendiente</option>
@@ -1646,607 +804,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </select>
         </div>
 
-        <div id="adminFleetGrid" class="fleet-grid">
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#01 • Aylin</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Lunes</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 7.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_1')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_1')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_1')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_1')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_1')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_1')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#02 • Cristian</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Sin descanso (7 días)</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_2')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_2')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_2')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_2')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_2')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_2')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#03 • David</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Martes</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 7.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_3')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_3')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_3')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_3')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_3')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_3')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#04 • Diego</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Miércoles</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_4')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_4')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_4')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_4')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_4')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_4')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#05 • Fabian</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Jueves</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_5')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_5')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_5')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_5')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_5')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_5')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#06 • Fredy</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Viernes</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_6')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_6')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_6')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_6')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_6')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_6')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#07 • Geyner</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Sábado</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_7')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_7')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_7')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_7')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_7')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_7')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#08 • Grover</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Domingo</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_8')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_8')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_8')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_8')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_8')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_8')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#09 • Henrry</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Lunes</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 7.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_9')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_9')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_9')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_9')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_9')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_9')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#10 • Johan</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Martes</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 7.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_10')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_10')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_10')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_10')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_10')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_10')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#11 • Jose</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Miércoles</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_11')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_11')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_11')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_11')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_11')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_11')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#12 • Kenet</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Jueves</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_12')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_12')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_12')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_12')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_12')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_12')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#13 • Lucho</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Viernes</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_13')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_13')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_13')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_13')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_13')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_13')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#14 • Luis</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Sábado</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_14')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_14')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_14')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_14')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_14')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_14')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#15 • Maycol</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Domingo</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_15')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_15')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_15')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_15')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_15')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_15')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#16 • Pepe</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Lunes</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 7.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_16')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_16')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_16')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_16')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_16')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_16')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#17 • Rivaldo</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Martes</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 7.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_17')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_17')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_17')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_17')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_17')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_17')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#18 • Roberto</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Miércoles</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_18')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_18')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_18')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_18')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_18')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_18')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#19 • Rodrigo</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Jueves</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_19')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_19')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_19')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_19')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_19')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_19')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#20 • Ronal</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Viernes</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_20')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_20')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_20')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_20')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_20')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_20')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#21 • Santiago</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Sábado</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_21')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_21')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_21')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_21')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_21')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_21')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#22 • Victor</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Domingo</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 14.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_22')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_22')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_22')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_22')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_22')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_22')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#23 • Vladimir</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Lunes</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 7.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_23')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_23')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_23')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_23')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_23')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_23')">📲 Cobrar</button>
-              </div>
-            </article>
-          
-            <article class="driver-card" style="">
-              <div class="driver-card-top">
-                <div>
-                  <div class="driver-name">#24 • William</div>
-                  <div class="driver-meta">
-                    <span class="tag" style="background:#EEF4FD; color:var(--snap-navy);">📅 Descansa: Martes</span>
-                    
-                  </div>
-                </div>
-                <div class="driver-debt-pill">
-                  <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">DEUDA</div>
-                  <div class="driver-debt-num has-debt">S/ 7.00</div>
-                </div>
-              </div>
-
-              <div class="driver-actions-grid">
-                <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('drv_24')">💰 Liquidar</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('drv_24')">⚠️ Falta</button>
-                <button type="button" class="btn btn-warning-soft btn-sm" onclick="openRestCommModal('drv_24')">+ Com. Rest.</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('drv_24')">✏️ Editar</button>
-                <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('drv_24')">📜 Movs.</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverWhatsApp('drv_24')">📲 Cobrar</button>
-              </div>
-            </article>
-          </div>
+        <div id="adminFleetGrid" class="fleet-grid"></div>
       </div>
 
     </section>
@@ -2274,7 +832,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="form-group">
           <label class="form-label" for="adminPinInput">Código PIN</label>
           <div style="display:flex; gap:6px;">
-            <input type="password" id="adminPinInput" class="input" inputmode="numeric" autocomplete="off" placeholder="••••" required="">
+            <input type="password" id="adminPinInput" class="input" inputmode="numeric" autocomplete="off" placeholder="••••" required />
             <button type="button" class="btn btn-light" onclick="togglePinVisibility()" aria-label="Mostrar u ocultar PIN">👁️</button>
           </div>
         </div>
@@ -2306,11 +864,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <form onsubmit="submitRecoverPin(event)">
         <div class="form-group">
           <label class="form-label">Celular autorizado (9 dígitos)</label>
-          <input type="tel" id="recoverPhoneInput" class="input" inputmode="numeric" placeholder="Ej. 914331914" required="">
+          <input type="tel" id="recoverPhoneInput" class="input" inputmode="numeric" placeholder="Ej. 914331914" required />
         </div>
         <div class="form-group">
           <label class="form-label">Nuevo PIN (mín. 4 dígitos)</label>
-          <input type="password" id="recoverNewPinInput" class="input" inputmode="numeric" minlength="4" placeholder="Nuevo PIN" required="">
+          <input type="password" id="recoverNewPinInput" class="input" inputmode="numeric" minlength="4" placeholder="Nuevo PIN" required />
         </div>
         <div style="display:flex; gap:8px; margin-top:12px;">
           <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('recoverPinModal')">Cancelar</button>
@@ -2328,14 +886,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('editDriverModal')">✕</button>
       </div>
       <form onsubmit="saveEditDriver(event)">
-        <input type="hidden" id="editDrvId">
+        <input type="hidden" id="editDrvId" />
         <div class="form-group">
           <label class="form-label">Nombre y Apellido</label>
-          <input type="text" id="editDrvName" class="input" placeholder="Ej. Cristian Mendoza" required="">
+          <input type="text" id="editDrvName" class="input" placeholder="Ej. Cristian Mendoza" required />
         </div>
         <div class="form-group">
           <label class="form-label">Celular WhatsApp (opcional)</label>
-          <input type="tel" id="editDrvPhone" class="input" inputmode="numeric" placeholder="Ej. 945123456">
+          <input type="tel" id="editDrvPhone" class="input" inputmode="numeric" placeholder="Ej. 945123456" />
         </div>
         <div class="form-group">
           <label class="form-label">Régimen de Descanso Semanal</label>
@@ -2373,16 +931,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('absenceModal')">✕</button>
       </div>
       <form onsubmit="saveAbsenceFine(event)">
-        <input type="hidden" id="absDrvId" value="drv_1">
-        <p id="absDrvTitle" style="font-weight:800; color:var(--snap-blue); margin-bottom:10px;">🛵 #01 • Aylin</p>
+        <input type="hidden" id="absDrvId" />
+        <p id="absDrvTitle" style="font-weight:800; color:var(--snap-blue); margin-bottom:10px;"></p>
         <div class="form-group">
           <label class="form-label">Fecha de la falta</label>
-          <input type="date" id="absDate" class="input" onchange="updateAbsencePreview()" required="">
+          <input type="date" id="absDate" class="input" onchange="updateAbsencePreview()" required />
         </div>
-        <div id="absFinePreviewBox" style="background:var(--danger-bg); border:1px solid #FECACA; border-radius:12px; padding:11px; margin-bottom:12px; font-size:0.84rem; color:#991B1B; font-weight:800;">Multa calculada (Martes - Lun a Jue): S/ 30.00</div>
+        <div id="absFinePreviewBox" style="background:var(--danger-bg); border:1px solid #FECACA; border-radius:12px; padding:11px; margin-bottom:12px; font-size:0.84rem; color:#991B1B; font-weight:800;">
+          Multa calculada: S/ 30.00
+        </div>
         <div class="form-group">
           <label class="form-label">Observación (opcional)</label>
-          <input type="text" id="absNote" class="input" placeholder="Ej. No asistió al turno sin aviso">
+          <input type="text" id="absNote" class="input" placeholder="Ej. No asistió al turno sin aviso" />
         </div>
         <div style="display:flex; gap:8px; margin-top:14px;">
           <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('absenceModal')">Cancelar</button>
@@ -2400,19 +960,19 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('restCommModal')">✕</button>
       </div>
       <form onsubmit="saveRestComm(event)">
-        <input type="hidden" id="rcDrvId">
+        <input type="hidden" id="rcDrvId" />
         <p id="rcDrvTitle" style="font-weight:800; color:var(--snap-blue); margin-bottom:10px;"></p>
         <div class="form-group">
           <label class="form-label">Monto de comisión cobrada por el motorizado (S/)</label>
-          <input type="number" id="rcAmount" class="input" step="0.10" min="0.50" placeholder="Ej. 12.00" required="">
+          <input type="number" id="rcAmount" class="input" step="0.10" min="0.50" placeholder="Ej. 12.00" required />
         </div>
         <div class="form-group">
           <label class="form-label">Nombre del Restaurante / Comercio</label>
-          <input type="text" id="rcRestaurant" class="input" placeholder="Ej. Pollería El Sabrosón" required="">
+          <input type="text" id="rcRestaurant" class="input" placeholder="Ej. Pollería El Sabrosón" required />
         </div>
         <div class="form-group">
           <label class="form-label">Fecha</label>
-          <input type="date" id="rcDate" class="input" required="">
+          <input type="date" id="rcDate" class="input" required />
         </div>
         <div style="display:flex; gap:8px; margin-top:14px;">
           <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('restCommModal')">Cancelar</button>
@@ -2430,7 +990,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('settleModal')">✕</button>
       </div>
       <form onsubmit="saveSettlement(event)">
-        <input type="hidden" id="settleDrvId">
+        <input type="hidden" id="settleDrvId" />
         <p id="settleDrvTitle" style="font-weight:800; color:var(--snap-navy); margin-bottom:4px;"></p>
         <p id="settleCurrentDebtText" style="font-size:0.9rem; font-weight:900; color:#DC2626; margin-bottom:12px;"></p>
 
@@ -2444,7 +1004,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         <div id="settlePartialBox" class="form-group hidden">
           <label class="form-label">Monto abonado (S/)</label>
-          <input type="number" id="settlePartialAmount" class="input" step="0.10" min="0.50" placeholder="Ej. 20.00">
+          <input type="number" id="settlePartialAmount" class="input" step="0.10" min="0.50" placeholder="Ej. 20.00" />
         </div>
 
         <div class="form-group">
@@ -2485,11 +1045,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <form onsubmit="saveNewDriver(event)">
         <div class="form-group">
           <label class="form-label">Nombre y Apellido</label>
-          <input type="text" id="newDrvName" class="input" placeholder="Ej. Carlos Quispe" required="">
+          <input type="text" id="newDrvName" class="input" placeholder="Ej. Carlos Quispe" required />
         </div>
         <div class="form-group">
           <label class="form-label">Celular WhatsApp (opcional)</label>
-          <input type="tel" id="newDrvPhone" class="input" inputmode="numeric" placeholder="Ej. 945987654">
+          <input type="tel" id="newDrvPhone" class="input" inputmode="numeric" placeholder="Ej. 945987654" />
         </div>
         <div class="form-group">
           <label class="form-label">Día de Descanso Semanal</label>
@@ -2501,7 +1061,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <option value="4">Jueves</option>
             <option value="5">Viernes</option>
             <option value="6">Sábado</option>
-            <option value="0" selected="">Domingo</option>
+            <option value="0" selected>Domingo</option>
           </select>
         </div>
         <div style="display:flex; gap:8px; margin-top:14px;">
@@ -2523,48 +1083,55 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
           <div class="form-group">
             <label class="form-label">Tarifa Diaria (S/)</label>
-            <input type="number" id="cfgDailyFee" class="input" step="0.50" min="0" required="">
+            <input type="number" id="cfgDailyFee" class="input" step="0.50" min="0" required />
           </div>
           <div class="form-group">
             <label class="form-label">Multa Lun–Jue (S/)</label>
-            <input type="number" id="cfgFineWeekday" class="input" step="1" min="0" required="">
+            <input type="number" id="cfgFineWeekday" class="input" step="1" min="0" required />
           </div>
           <div class="form-group">
             <label class="form-label">Multa Vie–Dom (S/)</label>
-            <input type="number" id="cfgFineWeekend" class="input" step="1" min="0" required="">
+            <input type="number" id="cfgFineWeekend" class="input" step="1" min="0" required />
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label">Número Yape / Plin</label>
-          <input type="text" id="cfgYapeNumber" class="input" required="">
+          <input type="text" id="cfgYapeNumber" class="input" required />
         </div>
         <div class="form-group">
           <label class="form-label">Titular Yape / Plin</label>
-          <input type="text" id="cfgYapeHolder" class="input" required="">
+          <input type="text" id="cfgYapeHolder" class="input" required />
         </div>
 
         <div class="form-group">
           <label class="form-label">URL de Logo personalizado (opcional, deja vacío para logo oficial SVG)</label>
-          <input type="url" id="cfgLogoUrl" class="input" placeholder="https://...">
+          <input type="url" id="cfgLogoUrl" class="input" placeholder="https://..." />
         </div>
 
-        <hr style="border:none; border-top:1px solid var(--border-soft); margin:12px 0;">
+        <hr style="border:none; border-top:1px solid var(--border-soft); margin:12px 0;" />
         <div style="font-size:0.82rem; font-weight:900; color:var(--snap-navy); margin-bottom:8px;">🔐 Cambiar PIN de Administración (dejar vacío para mantener actual)</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="form-group">
             <label class="form-label">Nuevo PIN</label>
-            <input type="password" id="cfgNewPin1" class="input" inputmode="numeric" minlength="4" placeholder="Nuevo PIN">
+            <input type="password" id="cfgNewPin1" class="input" inputmode="numeric" minlength="4" placeholder="Nuevo PIN" />
           </div>
           <div class="form-group">
             <label class="form-label">Confirmar Nuevo PIN</label>
-            <input type="password" id="cfgNewPin2" class="input" inputmode="numeric" minlength="4" placeholder="Repetir PIN">
+            <input type="password" id="cfgNewPin2" class="input" inputmode="numeric" minlength="4" placeholder="Repetir PIN" />
           </div>
         </div>
 
         <div style="display:flex; gap:8px; margin-top:14px;">
           <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('settingsModal')">Cancelar</button>
           <button type="submit" class="btn btn-primary" style="flex:1.4;">Guardar Configuración</button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border-soft); margin:14px 0 10px;" />
+        <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between;">
+          <button type="button" class="btn btn-light btn-sm" onclick="closeModal('settingsModal'); openCloudModal();">☁️ Nube</button>
+          <button type="button" class="btn btn-light btn-sm" onclick="exportJsonBackup()">💾 Respaldo (.json)</button>
+          <button type="button" class="btn btn-light btn-sm" onclick="triggerJsonRestore()">📂 Restaurar (.json)</button>
         </div>
       </form>
     </div>
@@ -2574,29 +1141,22 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <div id="cloudModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:1.05rem; font-weight:900;">☁️ Conexión Firebase en 1 Solo Paso</h3>
+        <h3 style="font-size:1.05rem; font-weight:900;">☁️ Sincronización en la Nube</h3>
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('cloudModal')">✕</button>
       </div>
 
       <div id="cloudModalStatusBox" style="background:#F0F6FF; border:1px solid #C8D9F5; border-radius:14px; padding:12px; margin-bottom:12px; font-size:0.8rem;">
-        <strong>Estado actual:</strong> <span id="cloudModalStatusText">🟢 En vivo • Nube conectada</span>
-      </div>
-
-      <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:11px 12px; margin-bottom:12px; font-size:0.77rem; line-height:1.45; color:#1E293B;">
-        <div style="font-weight:800; color:#082046; margin-bottom:5px;">⚡ Cómo sacar tu enlace único gratis en 1 minuto:</div>
-        <div><strong>1.</strong> Entra a <strong>console.firebase.google.com</strong> → abre o crea tu proyecto → menú izquierdo <strong>Compilación &gt; Realtime Database</strong>.</div>
-        <div><strong>2.</strong> Toca <strong>Crear base de datos</strong> y elige <strong>Comenzar en modo de prueba</strong>.</div>
-        <div><strong>3.</strong> Copia el enlace superior (ej. <code>https://tu-proyecto-default-rtdb.firebaseio.com</code>) y pégalo abajo. ¡Sin API Key ni códigos extra!</div>
+        <strong>Estado actual:</strong> <span id="cloudModalStatusText">Conectando...</span>
       </div>
 
       <form onsubmit="saveCustomFirebaseConfig(event)">
         <div class="form-group">
-          <label class="form-label">Pega aquí tu enlace único de Firebase Realtime Database o el bloque firebaseConfig</label>
-          <textarea id="fbSingleSmartInput" class="input" rows="3" style="font-family:monospace; font-size:0.8rem; resize:vertical;" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com"></textarea>
+          <label class="form-label">URL de Firebase Realtime Database (opcional)</label>
+          <textarea id="fbSingleSmartInput" class="input" rows="2" style="font-family:monospace; font-size:0.8rem; resize:vertical;" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com"></textarea>
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
-          <button type="button" class="btn btn-light" onclick="clearCustomFirebaseConfig()">Usar Nube Integrada</button>
+          <button type="button" class="btn btn-light" onclick="clearCustomFirebaseConfig()">Nube Predeterminada</button>
           <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('cloudModal')">Cerrar</button>
           <button type="submit" class="btn btn-primary" style="flex:1.3;">Guardar y Conectar</button>
         </div>
@@ -2629,11 +1189,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <form onsubmit="saveStartDateWithPin(event)">
         <div class="form-group">
           <label class="form-label" for="newStartDateInput">Fecha de comienzo de cobros</label>
-          <input type="date" id="newStartDateInput" class="input" required="">
+          <input type="date" id="newStartDateInput" class="input" required />
         </div>
         <div class="form-group">
           <label class="form-label" for="startDateConfirmPin">🔐 Contraseña (PIN) de Administrador</label>
-          <input type="password" id="startDateConfirmPin" class="input" inputmode="numeric" autocomplete="off" placeholder="Ingresa tu PIN para autorizar" required="">
+          <input type="password" id="startDateConfirmPin" class="input" inputmode="numeric" autocomplete="off" placeholder="Ingresa tu PIN para autorizar" required />
         </div>
         <div style="display:flex; gap:8px; margin-top:14px;">
           <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('startDateModal')">Cancelar</button>
@@ -2644,7 +1204,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   </div>
 
   <!-- 13. MODAL ASISTENTE PARA ENVIAR LINK A MOTORIZADOS Y ADMINISTRADOR -->
-  <div id="shareGuideModal" class="modal-backdrop">
+  <div id="shareGuideModal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:480px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="font-size:1.05rem; font-weight:900;">📤 Publicar Gratis (S/ 0.00) y Enviar Link</h3>
@@ -2654,24 +1214,24 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <div style="background:#F0F7FF; border:1px solid #BFD8FF; border-radius:14px; padding:11px 12px; margin-bottom:12px; font-size:0.78rem; color:#082046; line-height:1.45;">
         <div style="font-weight:900; margin-bottom:5px;">🆓 Opciones 100 % Gratis para siempre (sin tarjeta ni pagos):</div>
         <div style="margin-bottom:6px;">
-          <strong>Opción A — GitHub Pages (Recomendada desde celular):</strong><br>
-          1. Entra gratis a <strong>github.com</strong> → toca <strong>+ New repository</strong> (ej. <code>snap-comisiones</code>) → <strong>Create repository</strong>.<br>
-          2. Toca <strong>creating a new file</strong>, pon de nombre <code>index.html</code>, pega el código copiado abajo y guarda.<br>
+          <strong>Opción A — GitHub Pages (Recomendada desde celular):</strong><br/>
+          1. Entra gratis a <strong>github.com</strong> → toca <strong>+ New repository</strong> (ej. <code>snap-comisiones</code>) → <strong>Create repository</strong>.<br/>
+          2. Toca <strong>creating a new file</strong>, pon de nombre <code>index.html</code>, pega el código copiado abajo y guarda.<br/>
           3. Entra a <strong>Settings &gt; Pages</strong>, elige la rama <strong>main</strong> y guarda. Tu link será <code>https://tuusuario.github.io/snap-comisiones/</code>.
         </div>
         <div>
-          <strong>Opción B — Neocities (Súper rápido):</strong><br>
-          Entra gratis a <strong>neocities.org</strong> → abre <code>index.html</code> → borra lo que trae, pega el código y guarda.
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:9px;">
-          <button type="button" class="btn btn-turquoise btn-sm" onclick="downloadStandaloneSystem()">📥 Descargar index.html</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="copyStandaloneHtmlCode()">📋 Copiar Código HTML</button>
-        </div>
+          <strong>Opción B — Neocities (Súper rápido):</strong><br/>
+  <!-- 13. MODAL COMPARTIR ENLACE POR WHATSAPP -->
+  <div id="shareGuideModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:1.05rem; font-weight:900;">📲 Compartir Sistema por WhatsApp</h3>
+        <button type="button" class="btn btn-light btn-sm" onclick="closeModal('shareGuideModal')">✕</button>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="publishedSystemUrlInput">Paso 2: Pega aquí tu enlace gratuito ya publicado</label>
-        <input type="url" id="publishedSystemUrlInput" class="input" placeholder="https://tuusuario.github.io/snap-comisiones/" oninput="savePublishedUrlPreference()">
+        <label class="form-label" for="publishedSystemUrlInput">Enlace oficial del sistema</label>
+        <input type="url" id="publishedSystemUrlInput" class="input" placeholder="https://vladimirarandabarreto.github.io/snap-comisiones/" oninput="savePublishedUrlPreference()" />
       </div>
 
       <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
@@ -2686,7 +1246,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   </div>
 
   <!-- TOAST DE MENSAJES -->
-  <div id="toastBox" class="toast hidden" role="status" aria-live="polite">🔓 Acceso de Administración concedido</div>
+  <div id="toastBox" class="toast hidden" role="status" aria-live="polite"></div>
 
   <!-- ===================================================================== -->
   <!-- JAVASCRIPT PRINCIPAL AUTÓNOMO                                         -->
@@ -2718,11 +1278,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     `;
 
     /*__SNAP_EMBEDDED_STATE_START__*/
-    const EMBEDDED_INITIAL_STATE = {"updatedAt":1796716388243,"settings":{"yapeNumber":"914 331 914","yapeHolder":"GERALDINE AGUILAR OSORIO","dailyFee":7,"logoUrl":"","adminPin":"1407","fineWeekend":50,"fineWeekday":30,"publishedUrl":"https://vladimirarandabarreto.github.io/snap-comisiones/","startDate":"2026-12-07"},"lastSyncedDate":"2026-12-08","drivers":[{"endDate":"","restDay":1,"name":"Aylin","phone":"","code":"01","id":"drv_1","transactions":[{"title":"Comisión diaria de operación","amount":7,"id":"tx_rec_2026-12-08_drv_1_1vi4","type":"daily","date":"2026-12-08"},{"type":"rest","id":"tx_rec_2026-12-07_drv_1_fjjy","title":"Día de descanso semanal","date":"2026-12-07","amount":0}],"active":true},{"transactions":[{"type":"daily","amount":7,"title":"Comisión diaria de operación","date":"2026-12-08","id":"tx_rec_2026-12-08_drv_2_cfgw"},{"amount":7,"type":"daily","title":"Comisión diaria de operación","id":"tx_rec_2026-12-07_drv_2_y5vw","date":"2026-12-07"}],"code":"02","id":"drv_2","name":"Cristian","active":true,"restDay":-1,"endDate":"","phone":""},{"restDay":2,"name":"David","active":true,"phone":"","endDate":"","code":"03","transactions":[{"title":"Día de descanso semanal","amount":0,"type":"rest","id":"tx_1796714902727_tt7wj","date":"2026-12-08"},{"id":"tx_init_3","amount":7,"title":"Comisión diaria de operación","date":"2026-12-07","type":"daily"}],"id":"drv_3"},{"transactions":[{"amount":7,"type":"daily","title":"Comisión diaria de operación","id":"tx_1796714902727_zzg76","date":"2026-12-08"},{"date":"2026-12-07","type":"daily","title":"Comisión diaria de operación","amount":7,"id":"tx_init_4"}],"id":"drv_4","code":"04","phone":"","name":"Diego","restDay":3,"active":true,"endDate":""},{"endDate":"","restDay":4,"code":"05","phone":"","name":"Fabian","id":"drv_5","active":true,"transactions":[{"title":"Comisión diaria de operación","id":"tx_1796714902727_yawcx","type":"daily","amount":7,"date":"2026-12-08"},{"date":"2026-12-07","amount":7,"type":"daily","title":"Comisión diaria de operación","id":"tx_init_5"}]},{"restDay":5,"phone":"","id":"drv_6","endDate":"","active":true,"code":"06","transactions":[{"id":"tx_1796714902727_me2d6","title":"Comisión diaria de operación","type":"daily","date":"2026-12-08","amount":7},{"id":"tx_init_6","date":"2026-12-07","title":"Comisión diaria de operación","type":"daily","amount":7}],"name":"Fredy"},{"restDay":6,"phone":"","id":"drv_7","transactions":[{"type":"daily","title":"Comisión diaria de operación","id":"tx_1796714902727_uzu19","date":"2026-12-08","amount":7},{"date":"2026-12-07","id":"tx_init_7","amount":7,"type":"daily","title":"Comisión diaria de operación"}],"endDate":"","active":true,"code":"07","name":"Geyner"},{"code":"08","id":"drv_8","name":"Grover","phone":"","transactions":[{"type":"daily","date":"2026-12-08","amount":7,"title":"Comisión diaria de operación","id":"tx_1796714902727_v61en"},{"type":"daily","date":"2026-12-07","title":"Comisión diaria de operación","amount":7,"id":"tx_init_8"}],"endDate":"","restDay":0,"active":true},{"restDay":1,"phone":"","endDate":"","id":"drv_9","transactions":[{"id":"tx_1796714902727_q51xi","title":"Comisión diaria de operación","date":"2026-12-08","type":"daily","amount":7},{"date":"2026-12-07","type":"rest","title":"Día de descanso semanal","amount":0,"id":"tx_init_9"}],"name":"Henrry","active":true,"code":"09"},{"restDay":2,"phone":"","active":true,"endDate":"","id":"drv_10","name":"Johan","transactions":[{"date":"2026-12-08","amount":0,"type":"rest","title":"Día de descanso semanal","id":"tx_1796714902727_q2r2i"},{"date":"2026-12-07","amount":7,"type":"daily","title":"Comisión diaria de operación","id":"tx_init_10"}],"code":"10"},{"endDate":"","transactions":[{"title":"Comisión diaria de operación","amount":7,"id":"tx_1796714902727_v8rzn","date":"2026-12-08","type":"daily"},{"date":"2026-12-07","type":"daily","id":"tx_init_11","amount":7,"title":"Comisión diaria de operación"}],"id":"drv_11","restDay":3,"phone":"","code":"11","name":"Jose","active":true},{"phone":"","transactions":[{"id":"tx_1796714902727_rwfd4","amount":7,"title":"Comisión diaria de operación","type":"daily","date":"2026-12-08"},{"id":"tx_init_12","date":"2026-12-07","title":"Comisión diaria de operación","type":"daily","amount":7}],"active":true,"restDay":4,"id":"drv_12","name":"Kenet","endDate":"","code":"12"},{"name":"Lucho","code":"13","transactions":[{"date":"2026-12-08","id":"tx_1796714902727_213ep","amount":7,"type":"daily","title":"Comisión diaria de operación"},{"date":"2026-12-07","type":"daily","title":"Comisión diaria de operación","amount":7,"id":"tx_init_13"}],"active":true,"endDate":"","phone":"","restDay":5,"id":"drv_13"},{"phone":"","endDate":"","restDay":6,"name":"Luis","code":"14","id":"drv_14","transactions":[{"type":"daily","title":"Comisión diaria de operación","date":"2026-12-08","id":"tx_1796714902727_2yi8t","amount":7},{"type":"daily","date":"2026-12-07","amount":7,"title":"Comisión diaria de operación","id":"tx_init_14"}],"active":true},{"endDate":"","transactions":[{"title":"Comisión diaria de operación","amount":7,"type":"daily","id":"tx_1796714902727_nnh35","date":"2026-12-08"},{"title":"Comisión diaria de operación","type":"daily","amount":7,"date":"2026-12-07","id":"tx_init_15"}],"id":"drv_15","code":"15","restDay":0,"name":"Maycol","active":true,"phone":""},{"active":true,"transactions":[{"amount":7,"title":"Comisión diaria de operación","date":"2026-12-08","id":"tx_1796714902727_zxicg","type":"daily"},{"title":"Día de descanso semanal","type":"rest","amount":0,"date":"2026-12-07","id":"tx_init_16"}],"restDay":1,"phone":"","name":"Pepe","endDate":"","code":"16","id":"drv_16"},{"active":true,"name":"Rivaldo","code":"17","transactions":[{"type":"rest","date":"2026-12-08","amount":0,"title":"Día de descanso semanal","id":"tx_1796714902727_lo7pl"},{"amount":7,"type":"daily","id":"tx_init_17","title":"Comisión diaria de operación","date":"2026-12-07"}],"endDate":"","restDay":2,"id":"drv_17","phone":""},{"transactions":[{"type":"daily","title":"Comisión diaria de operación","date":"2026-12-08","id":"tx_1796714902727_9bkfx","amount":7},{"id":"tx_init_18","type":"daily","amount":7,"date":"2026-12-07","title":"Comisión diaria de operación"}],"phone":"","endDate":"","restDay":3,"name":"Roberto","active":true,"id":"drv_18","code":"18"},{"code":"19","name":"Rodrigo","endDate":"","transactions":[{"title":"Comisión diaria de operación","amount":7,"type":"daily","date":"2026-12-08","id":"tx_1796714902727_4t39p"},{"id":"tx_init_19","amount":7,"title":"Comisión diaria de operación","type":"daily","date":"2026-12-07"}],"restDay":4,"phone":"","id":"drv_19","active":true},{"name":"Ronal","phone":"","code":"20","id":"drv_20","endDate":"","restDay":5,"active":true,"transactions":[{"type":"daily","title":"Comisión diaria de operación","date":"2026-12-08","id":"tx_1796714902727_dgydk","amount":7},{"title":"Comisión diaria de operación","amount":7,"type":"daily","date":"2026-12-07","id":"tx_init_20"}]},{"code":"21","id":"drv_21","name":"Santiago","endDate":"","restDay":6,"phone":"","transactions":[{"date":"2026-12-08","title":"Comisión diaria de operación","type":"daily","id":"tx_1796714902727_7zmnu","amount":7},{"id":"tx_init_21","amount":7,"title":"Comisión diaria de operación","date":"2026-12-07","type":"daily"}],"active":true},{"phone":"","endDate":"","restDay":0,"transactions":[{"date":"2026-12-08","title":"Comisión diaria de operación","type":"daily","id":"tx_1796714902727_1lyy0","amount":7},{"id":"tx_init_22","title":"Comisión diaria de operación","date":"2026-12-07","amount":7,"type":"daily"}],"name":"Victor","id":"drv_22","code":"22","active":true},{"endDate":"","id":"drv_23","transactions":[{"amount":7,"date":"2026-12-08","title":"Comisión diaria de operación","id":"tx_1796714902727_toaax","type":"daily"},{"type":"rest","title":"Día de descanso semanal","date":"2026-12-07","id":"tx_init_23","amount":0}],"code":"23","restDay":1,"name":"Vladimir","active":true,"phone":""},{"phone":"","endDate":"","restDay":2,"transactions":[{"type":"rest","date":"2026-12-08","id":"tx_1796714902727_iiffo","amount":0,"title":"Día de descanso semanal"},{"amount":7,"date":"2026-12-07","type":"daily","title":"Comisión diaria de operación","id":"tx_init_24"}],"id":"drv_24","name":"William","code":"24","active":true}]};
+    const EMBEDDED_INITIAL_STATE = null;
     /*__SNAP_EMBEDDED_STATE_END__*/
 
     /*__SNAP_EMBEDDED_FB_START__*/
-    const EMBEDDED_CUSTOM_FIREBASE = {"mode":"rtdb","rtdbUrl":"https://snap-control-personal-default-rtdb.firebaseio.com","rawInput":"https://snap-control-personal-default-rtdb.firebaseio.com"};
+    const EMBEDDED_CUSTOM_FIREBASE = null;
     /*__SNAP_EMBEDDED_FB_END__*/
 
     let memoryFallbackStorage = {};
@@ -2838,7 +1398,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           logoUrl: '',
           adminPin: '1234',
           startDate: yesterday,
-          publishedUrl: ''
+          publishedUrl: 'https://vladimirarandabarreto.github.io/snap-comisiones/'
         },
         lastSyncedDate: yesterday,
         updatedAt: 0,
@@ -2869,8 +1429,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       if (!loaded.settings.startDate) {
         loaded.settings.startDate = addDaysISO(getTodayISO(), -1);
       }
-      if (typeof loaded.settings.publishedUrl === 'undefined') {
-        loaded.settings.publishedUrl = '';
+      if (!loaded.settings.publishedUrl) {
+        loaded.settings.publishedUrl = 'https://vladimirarandabarreto.github.io/snap-comisiones/';
       }
       loaded.drivers.forEach((drv) => {
         if (typeof drv.active === 'undefined') drv.active = true;
@@ -3791,7 +2351,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     function openShareGuideModal() {
       const inp = document.getElementById('publishedSystemUrlInput');
       if (inp) {
-        inp.value = (appState.settings && appState.settings.publishedUrl) || '';
+        inp.value = (appState.settings && appState.settings.publishedUrl) || 'https://vladimirarandabarreto.github.io/snap-comisiones/';
       }
       openModal('shareGuideModal');
     }
@@ -3804,7 +2364,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     function copyShareInvite(targetRole) {
-      const urlVal = String((appState.settings && appState.settings.publishedUrl) || '').trim() || '[PEGA AQUÍ TU ENLACE GRATIS DE GITHUB PAGES O NEOCITIES]';
+      const urlVal = String((appState.settings && appState.settings.publishedUrl) || '').trim() || 'https://vladimirarandabarreto.github.io/snap-comisiones/';
       const yapeNum = appState.settings.yapeNumber || '914 331 914';
       const holder = appState.settings.yapeHolder || 'GERALDINE AGUILAR OSORIO';
 
@@ -4340,23 +2900,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         }
 
         if (!firebaseConfig || !firebaseConfig.apiKey) {
-          setStatus('local', '⚪ Modo local • Pega tu enlace Firebase para publicar fuera');
-          return;
-        }
-
-        const appInstanceName = 'snap_delivery_rt_' + Date.now();
-        activeFbApp = initializeApp(firebaseConfig, appInstanceName);
-        const auth = getAuth(activeFbApp);
-        const db = getFirestore(activeFbApp);
-
-        if (usingBuiltIn && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        const user = auth.currentUser;
-        if (!user) {
           setStatus('local', '⚪ Modo local activo');
           return;
         }
@@ -4410,6 +2953,5 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     window.initFirebaseRealtimeBridge = startFirebaseBridge;
     startFirebaseBridge();
   </script>
-
-
-</body></html>
+</body>
+</html>
