@@ -1014,9 +1014,9 @@
   <main class="container">
 
     <!-- =================================================================== -->
-    <!-- TARJETA OFICIAL DE PAGO YAPE / PLIN (VISIBLE EN AMBAS VISTAS)       -->
+    <!-- TARJETA OFICIAL DE PAGO YAPE / PLIN (SOLO VISTA MOTORIZADO)          -->
     <!-- =================================================================== -->
-    <section class="payment-banner" aria-label="Cuenta oficial de pago Yape y Plin">
+    <section id="yapePaymentBanner" class="payment-banner" aria-label="Cuenta oficial de pago Yape y Plin">
       <div>
         <div class="yape-pills">
           <span class="pill-yape">YAPE</span>
@@ -1757,6 +1757,8 @@
     let cloudStatusMessage = 'Sincronizando nube...';
     let cloudWriterFn = null;
     let isApplyingRemoteUpdate = false;
+    let isPushingToCloud = false;
+    let lastLocalMutationAt = 0;
     let toastTimeout = null;
     let deferredInstallPrompt = null;
     let currentQuoteIndex = new Date().getDate() % MOTIVATIONAL_QUOTES.length;
@@ -2198,7 +2200,9 @@
     function saveState(pushToCloud = true, keepFreshTimestamp = false) {
       if (!appState) return;
       if (!keepFreshTimestamp) {
-        appState.updatedAt = Date.now();
+        const now = Date.now();
+        appState.updatedAt = Math.max(now, Number(appState.updatedAt || 0) + 1);
+        lastLocalMutationAt = now;
       }
       safeSetStorage(STORAGE_KEY, JSON.stringify(appState));
       if (pushToCloud && !isApplyingRemoteUpdate && typeof cloudWriterFn === 'function') {
@@ -2496,12 +2500,13 @@
             </div>
 
             <div class="driver-actions-grid">
+              <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverAccountWhatsApp('${drv.id}')">📲 WSP Cuenta</button>
               <button type="button" class="btn btn-amber-soft btn-sm" onclick="openTardanzaModal('${drv.id}')">⏰ Tardanza</button>
               <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('${drv.id}')">⚠️ Falta</button>
               <button type="button" class="btn btn-light btn-sm" onclick="openRestCommModal('${drv.id}')">🍽️ Rest.</button>
               <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('${drv.id}')">💰 Liquidar</button>
               <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('${drv.id}')">📜 Movs.</button>
-              <button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('${drv.id}')">✏️ Editar</button>
+              <button type="button" class="btn btn-light btn-sm" style="grid-column: span 2;" onclick="openEditDriverModal('${drv.id}')">✏️ Editar / Eliminar</button>
             </div>
           </div>
         `;
@@ -2516,12 +2521,14 @@
       const adminTab = document.getElementById('tabAdminBtn');
       const motorizadoPanel = document.getElementById('motorizadoPanel');
       const adminPanel = document.getElementById('adminPanel');
+      const yapeBanner = document.getElementById('yapePaymentBanner');
 
       if (role === 'driver') {
         driverTab.classList.add('active');
         adminTab.classList.remove('active');
         motorizadoPanel.classList.remove('hidden');
         adminPanel.classList.add('hidden');
+        if (yapeBanner) yapeBanner.classList.remove('hidden');
         renderSelectedDriverAccount();
         return;
       }
@@ -2532,6 +2539,7 @@
           adminTab.classList.add('active');
           motorizadoPanel.classList.add('hidden');
           adminPanel.classList.remove('hidden');
+          if (yapeBanner) yapeBanner.classList.add('hidden');
           renderAdminDashboard();
         } else {
           document.getElementById('adminPinInput').value = '';
@@ -3100,11 +3108,42 @@
       const selector = document.getElementById('driverSelector');
       const drv = appState.drivers.find((d) => d.id === (selector && selector.value));
       const drvLabel = drv ? `#${drv.code} ${drv.name}` : 'Motorizado SNAP';
+      const balanceText = drv ? formatMoney(computeDriverStats(drv).balance) : 'S/ 0.00';
       const yapeNum = (appState.settings && appState.settings.yapeNumber) || '914 331 914';
+      const yapeHolder = (appState.settings && appState.settings.yapeHolder) || 'GERALDINE AGUILAR OSORIO';
       const msg = encodeURIComponent(
-        `Hola SNAP DELIVERY 👋, soy *${drvLabel}*. Adjunto mi captura de pago Yape/Plin al número *${yapeNum}* para liquidar mi comisión.`
+        `Hola SNAP DELIVERY 👋, soy *${drvLabel}*.\n💰 *Mi cuenta total pendiente:* ${balanceText}\n📲 Adjunto mi captura de pago Yape/Plin al *${yapeNum}* (${yapeHolder}) para liquidar mi comisión.`
       );
       window.open(`https://wa.me/51914331914?text=${msg}`, '_blank');
+    }
+
+    function sendDriverAccountWhatsApp(drvId) {
+      const drv = appState.drivers.find((d) => d.id === drvId);
+      if (!drv) return;
+      const { totalCharges, totalPayments, balance } = computeDriverStats(drv);
+      const yapeNum = (appState.settings && appState.settings.yapeNumber) || '914 331 914';
+      const yapeHolder = (appState.settings && appState.settings.yapeHolder) || 'GERALDINE AGUILAR OSORIO';
+      const restLabel = formatDriverRestDaysLabel(drv);
+      const todayLabel = formatDisplayDate(getTodayISO());
+
+      const rawText =
+        `🛵 *ESTADO DE CUENTA • SNAP DELIVERY*\n` +
+        `📅 ${todayLabel}\n` +
+        `👤 *Unidad:* #${drv.code} ${drv.name}\n` +
+        `🛌 *Descanso:* ${restLabel}\n` +
+        `📊 *Acumulado:* ${formatMoney(totalCharges)} | *Abonado:* ${formatMoney(totalPayments)}\n` +
+        `💰 *SALDO PENDIENTE A PAGAR:* *${formatMoney(balance)}*\n\n` +
+        `💳 *Yape / Plin:* ${yapeNum}\n` +
+        `👩‍💼 *Titular:* ${yapeHolder}\n` +
+        `_Envía tu captura por este medio una vez realizado el pago._`;
+
+      const cleanPhone = String(drv.phone || '').replace(/\D/g, '');
+      if (cleanPhone.length >= 9) {
+        const fullPhone = cleanPhone.startsWith('51') ? cleanPhone : '51' + cleanPhone;
+        window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(rawText)}`, '_blank');
+      } else {
+        copyTextToClipboard(rawText, `📋 Cuenta de #${drv.code} ${drv.name} (${formatMoney(balance)}) copiada. Pégala en su WhatsApp.`);
+      }
     }
 
     function copyOfficialInstallUrl(btnEl) {
@@ -3284,19 +3323,35 @@
 
       const endpoint = `${baseUrl}/snap_delivery_v9.json`;
 
-      cloudWriterFn = function (stateToPush) {
-        fetch(endpoint, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(stateToPush)
-        }).catch(() => {});
+      cloudWriterFn = async function (stateToPush) {
+        isPushingToCloud = true;
+        updateCloudBadge('🟡 Guardando en nube...', true);
+        try {
+          const res = await fetch(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(stateToPush)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          updateCloudBadge('🟢 En vivo • Cambios guardados', true);
+        } catch (err) {
+          updateCloudBadge('🔴 Error al guardar nube', false);
+        } finally {
+          isPushingToCloud = false;
+        }
       };
 
       async function pullFromFirebase() {
+        if (isPushingToCloud || (Date.now() - lastLocalMutationAt) < 4500) {
+          return;
+        }
         try {
-          const res = await fetch(endpoint, { cache: 'no-store' });
+          const res = await fetch(`${endpoint}?t=${Date.now()}`, { cache: 'no-store' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const remoteData = await res.json();
+          if (isPushingToCloud || (Date.now() - lastLocalMutationAt) < 4500) {
+            return;
+          }
           updateCloudBadge('🟢 En vivo • Nube conectada', true);
 
           if (!remoteData || !Array.isArray(remoteData.drivers)) {
