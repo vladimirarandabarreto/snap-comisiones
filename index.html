@@ -11,6 +11,17 @@
   <link id="pwaAppIconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2301F9C7'/%3E%3Cpath d='M224 176 C236 122 332 122 346 176' stroke='%23FFFFFF' stroke-width='26' stroke-linecap='round' fill='none'/%3E%3Cpath d='M188 172 H356 C374 172 384 185 381 202 L364 316 C361 332 348 342 332 342 H152 C140 342 132 333 134 322 C136 312 144 306 154 306 H186 L189 290 H148 C136 290 128 281 130 270 C132 260 140 254 150 254 H182 L185 238 H142 C130 238 122 229 124 218 C126 208 134 202 144 202 H178 L181 190 H158 C147 190 140 183 142 174 C144 169 149 172 156 172 H188 Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
   <link id="pwaAppleIconLink" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23006AFE'/%3E%3Cpath d='M224 176 C236 122 332 122 346 176' stroke='%2301F9C7' stroke-width='26' stroke-linecap='round' fill='none'/%3E%3Cpath d='M188 172 H356 C374 172 384 185 381 202 L364 316 C361 332 348 342 332 342 H152 C140 342 132 333 134 322 C136 312 144 306 154 306 H186 L189 290 H148 C136 290 128 281 130 270 C132 260 140 254 150 254 H182 L185 238 H142 C130 238 122 229 124 218 C126 208 134 202 144 202 H178 L181 190 H158 C147 190 140 183 142 174 C144 169 149 172 156 172 H188 Z' fill='%2301F9C7'/%3E%3C/svg%3E" />
   <link id="pwaManifestLink" rel="manifest" href="" />
+  <script>
+    // Si la app ya está instalada en el celular, ocultar de inmediato el botón de descarga
+    (function () {
+      try {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) {
+          document.documentElement.classList.add('pwa-installed-mode');
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <style>
     /* =====================================================================
@@ -60,6 +71,39 @@
 
     .hidden {
       display: none !important;
+    }
+
+    html.pwa-installed-mode #btnInstallPwaHeader {
+      display: none !important;
+    }
+
+    .perm-card {
+      background: #F8FAFC;
+      border: 1.5px solid #DCE7F7;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .perm-check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .perm-check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--snap-navy);
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      padding: 6px 8px;
+      cursor: pointer;
     }
 
     /* =====================================================================
@@ -905,6 +949,73 @@
       background: #991B1B;
       border-color: #FCA5A5;
     }
+
+    /* =====================================================================
+       ESTADÍSTICAS Y REPORTE MENSUAL
+       ===================================================================== */
+    .stats-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stats-mini-card {
+      background: #F8FAFC;
+      border: 1.5px solid #DCE7F7;
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .stats-mini-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .stats-mini-value {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: var(--snap-navy);
+      margin-top: 3px;
+    }
+
+    .stats-mini-sub {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stats-bar-row {
+      margin-bottom: 9px;
+    }
+
+    .stats-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .stats-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .stats-driver-row {
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
@@ -1092,170 +1203,167 @@
 
       <!-- Tarjeta Principal de Consulta Individual -->
       <div class="card">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div style="width:40px; height:40px; border-radius:12px; background:#EEF5FF; border:1px solid #C8DDFB; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-              <svg viewBox="0 0 220 140" width="32" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <rect x="44" y="24" width="44" height="38" rx="7" fill="#01F9C7"/>
-                <path d="M54 96 C54 78 68 68 88 68 H118 L138 44 H148 L160 68 C166 78 168 90 168 98 H134 L126 104 H88 L82 96 H54 Z" fill="#006AFE"/>
-                <circle cx="72" cy="106" r="18" fill="#006AFE"/>
-                <circle cx="72" cy="106" r="8" fill="#01F9C7"/>
-                <circle cx="166" cy="106" r="18" fill="#006AFE"/>
-                <circle cx="166" cy="106" r="8" fill="#01F9C7"/>
-              </svg>
-            </div>
-            <div>
-              <h2 style="font-size:1.08rem; font-weight:900; color:var(--snap-navy);">Consulta de Cuenta Individual</h2>
-              <p style="font-size:0.78rem; color:var(--text-muted);">Selecciona tu nombre para ver tu saldo actualizado y movimientos (Solo lectura).</p>
-            </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div>
+            <h2 style="font-size:1.08rem; font-weight:900; color:var(--snap-navy);">Consulta de Cuenta Individual</h2>
+            <p style="font-size:0.78rem; color:var(--text-muted);">Selecciona tu unidad para revisar tu saldo pendiente y movimientos</p>
           </div>
-          <span class="tag" style="background:#E0F2FE; color:#0369A1;">👁️ Modo Consulta</span>
+          <span class="tag" style="background:#EFF6FF; color:var(--snap-blue);">👁️ Modo Consulta</span>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr; gap:8px;">
-          <input type="text" id="driverQuickFilter" class="input" placeholder="🔎 Filtrar tu nombre rápido..." oninput="filterDriverOptions()" />
+        <div style="display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:6px;">
+          <input type="search" id="driverQuickFilter" class="input" placeholder="🔍 Filtrar tu nombre o número de unidad..." oninput="filterDriverOptions()" />
           <select id="driverSelector" class="select" onchange="onDriverSelectChange()" aria-label="Seleccionar motorizado"></select>
         </div>
 
         <div id="driverAccountDetail" class="driver-hero"></div>
 
         <div style="margin-top:16px;">
-          <h3 style="font-size:0.92rem; font-weight:900; color:var(--snap-navy);">Detalle de Movimientos</h3>
+          <h3 style="font-size:0.92rem; font-weight:900; color:var(--snap-navy); margin-bottom:6px;">Detalle de Movimientos</h3>
           <div id="driverTxHistory" class="tx-list"></div>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- 2. VISTA ADMINISTRACIÓN (PROTEGIDA POR PIN)                         -->
+    <!-- 2. VISTA ADMINISTRACIÓN (SOLO CON PIN AUTORIZADO)                   -->
     <!-- =================================================================== -->
-    <section id="adminPanel" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
-
-      <!-- KPIs -->
+    <section id="adminPanel" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <!-- KPIs Resumen -->
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Deuda Total Flota</div>
           <div class="kpi-val" id="kpiTotalDebt" style="color:#DC2626;">S/ 0.00</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Cobrado / Liquidado</div>
+          <div class="kpi-label">Total Cobrado</div>
           <div class="kpi-val" id="kpiTotalCollected" style="color:var(--success);">S/ 0.00</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Motorizados Activos</div>
-          <div class="kpi-val" id="kpiActiveDrivers">0</div>
+          <div class="kpi-label">Unidades Activas</div>
+          <div class="kpi-val" id="kpiActiveDrivers">0 / 0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Fecha Actual</div>
-          <div class="kpi-val" id="kpiCurrentDate" style="font-size:1.05rem;">--</div>
+          <div class="kpi-label">Fecha Operativa</div>
+          <div class="kpi-val" id="kpiCurrentDate" style="font-size:0.95rem;">--</div>
         </div>
       </div>
 
-      <!-- Barra de herramientas del Administrador -->
+      <!-- Barra de Control Administrativo -->
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
-          <h2 style="font-size:1rem; font-weight:900;">Panel de Control Administrativo</h2>
-          <span class="tag" style="background:#DCFCE7; color:#15803D;">🔓 Sesión Autorizada</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div>
+            <h2 style="font-size:1.05rem; font-weight:900; color:var(--snap-navy);">Panel de Control Administrativo</h2>
+            <p style="font-size:0.76rem; color:var(--text-muted);">Gestión en tiempo real de comisiones, tardanzas, faltas y liquidaciones</p>
+          </div>
+          <span id="adminSessionRoleBadge" class="tag" style="background:#DCFCE7; color:#15803D;">👑 Admin General</span>
         </div>
 
         <div class="toolbar">
-          <button type="button" class="btn btn-whatsapp" onclick="openShareGuideModal()">📲 Compartir Link WSP</button>
-          <button type="button" class="btn btn-light" onclick="openStartDateModal()">📅 Inicio Operaciones: <span id="toolbarStartDateLabel">--</span></button>
-          <button type="button" class="btn btn-whatsapp" onclick="copyFleetWhatsAppReport()">📋 Copiar Reporte Flota WSP</button>
-          <button type="button" class="btn btn-navy" onclick="openModal('addDriverModal')">+ Agregar Motorizado</button>
-          <button type="button" class="btn btn-light" onclick="openSettingsModal()">⚙️ Configuración y PIN</button>
-          <button type="button" class="btn btn-danger-soft" onclick="lockAdmin()">🔒 Cerrar Sesión Admin</button>
+          <button type="button" id="btnToolbarStartDate" class="btn btn-light btn-sm" onclick="openStartDateModal()">
+            📅 Inicio: <strong id="toolbarStartDateLabel">--</strong>
+          </button>
+          <button type="button" id="btnToolbarMonthlyStats" class="btn btn-primary btn-sm" onclick="openMonthlyStatsModal()">
+            📊 Estadísticas del Mes
+          </button>
+          <button type="button" class="btn btn-whatsapp btn-sm" onclick="copyFleetWhatsAppReport()">
+            📋 Reporte Flota WSP
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openShareGuideModal()">
+            📲 Compartir Link WSP
+          </button>
+          <button type="button" id="btnToolbarAddDriver" class="btn btn-turquoise btn-sm" onclick="openModal('addDriverModal')">
+            + Agregar Motorizado
+          </button>
+          <button type="button" id="btnToolbarSettings" class="btn btn-navy btn-sm" onclick="openSettingsModal()">
+            ⚙️ Configuración y PIN
+          </button>
+          <button type="button" class="btn btn-danger-soft btn-sm" onclick="lockAdmin()">
+            🔒 Cerrar Sesión
+          </button>
+          <input type="file" id="jsonRestoreInput" accept=".json" class="hidden" onchange="handleJsonRestoreFile(event)" />
         </div>
-        <input type="file" id="jsonRestoreInput" accept=".json,application/json" class="hidden" onchange="handleJsonRestoreFile(event)" />
       </div>
 
-      <!-- Buscador y Lista de Flota -->
+      <!-- Buscador y Tarjetas de Flota -->
       <div class="card">
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <input type="text" id="adminSearchInput" class="input" style="flex:1; min-width:200px;" placeholder="🔎 Buscar motorizado por nombre o apellido..." oninput="filterAdminDrivers()" />
-          <select id="adminDebtFilter" class="select" style="width:auto; min-width:170px;" onchange="filterAdminDrivers()">
-            <option value="all">Todos los estados</option>
-            <option value="debt">Con deuda pendiente</option>
-            <option value="clear">Al día (S/ 0.00)</option>
-            <option value="retired">Retirados / Se fueron</option>
+        <div style="display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:14px;">
+          <input type="search" id="adminSearchInput" class="input" placeholder="🔍 Buscar motorizado por nombre, #unidad o celular..." oninput="filterAdminDrivers()" />
+          <select id="adminDebtFilter" class="select" onchange="filterAdminDrivers()" aria-label="Filtrar estado de cuenta">
+            <option value="all">Todos los estados de flota</option>
+            <option value="debt">Con saldo pendiente por cobrar</option>
+            <option value="credit">Con saldo a favor (Adelanto)</option>
+            <option value="clear">Al día (Saldo S/ 0.00)</option>
+            <option value="retired">Unidades retiradas</option>
           </select>
         </div>
 
         <div id="adminFleetGrid" class="fleet-grid"></div>
       </div>
-
     </section>
 
   </main>
 
-  <!-- ===================================================================== -->
-  <!-- MODALES DEL SISTEMA                                                   -->
-  <!-- ===================================================================== -->
-
-  <!-- 1. MODAL INGRESO PIN ADMINISTRADOR -->
+  <!-- 1. MODAL INGRESO DE PIN ADMINISTRADOR -->
   <div id="pinModal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:400px;">
+    <div class="modal-box" style="max-width:390px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="font-size:1.08rem; font-weight:900;">🔐 Acceso Administración</h3>
+        <h3 style="font-size:1.05rem; font-weight:900;">🔐 Acceso a Administración</h3>
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('pinModal')">✕</button>
       </div>
       <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
-        Ingresa tu código PIN de administrador para editar cuentas, descansos, multas y liquidaciones.
+        Ingresa tu PIN de Admin General o PIN de Administrador Auxiliar para gestionar la flota:
       </p>
-
-      <div id="pinLockoutNotice" class="hidden" style="background:var(--danger-bg); color:var(--danger); border:1px solid #FECACA; padding:10px; border-radius:12px; font-size:0.8rem; font-weight:800; margin-bottom:10px;"></div>
-
       <form onsubmit="submitAdminPin(event)">
         <div class="form-group">
-          <label class="form-label" for="adminPinInput">Código PIN</label>
+          <label class="form-label" for="adminPinInput">Contraseña / PIN</label>
           <div style="display:flex; gap:6px;">
-            <input type="password" id="adminPinInput" class="input" inputmode="numeric" autocomplete="off" placeholder="••••" required />
-            <button type="button" class="btn btn-light" onclick="togglePinVisibility()" aria-label="Mostrar u ocultar PIN">👁️</button>
+            <input type="password" id="adminPinInput" class="input" inputmode="numeric" autocomplete="off" placeholder="Ingresa tu PIN" required />
+            <button type="button" class="btn btn-light" onclick="togglePinVisibility()" title="Mostrar u ocultar PIN">👁️</button>
           </div>
         </div>
-
-        <div style="display:flex; gap:8px; margin-top:14px;">
+        <div id="pinLockoutNotice" class="hidden" style="background:var(--danger-bg); color:var(--danger); border:1px solid #FECACA; border-radius:10px; padding:8px 10px; font-size:0.78rem; font-weight:800; margin-bottom:10px;"></div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
           <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('pinModal')">Cancelar</button>
           <button type="submit" id="btnSubmitPin" class="btn btn-primary" style="flex:1.4;">Ingresar</button>
         </div>
+        <div style="margin-top:12px; text-align:center;">
+          <button type="button" style="background:none; border:none; color:var(--snap-blue); font-size:0.76rem; font-weight:800; cursor:pointer; text-decoration:underline;" onclick="openRecoverPinModal()">
+            ¿Olvidaste tu PIN? Recuperar acceso
+          </button>
+        </div>
       </form>
-
-      <div style="margin-top:14px; text-align:center;">
-        <button type="button" style="background:none; border:none; color:var(--text-muted); font-size:0.75rem; text-decoration:underline; cursor:pointer;" onclick="openRecoverPinModal()">
-          ¿Olvidaste tu PIN?
-        </button>
-      </div>
     </div>
   </div>
 
-  <!-- 2. MODAL RECUPERACIÓN DISCRETA DE PIN -->
+  <!-- 2. MODAL RECUPERACIÓN DE PIN POR TELÉFONO AUTORIZADO -->
   <div id="recoverPinModal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:400px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="font-size:1.05rem; font-weight:900;">🔑 Recuperar Acceso</h3>
+        <h3 style="font-size:1.05rem; font-weight:900;">🔑 Recuperar PIN General</h3>
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('recoverPinModal')">✕</button>
       </div>
-      <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
-        Verifica el número de celular autorizado de Gerencia o Encargada para establecer un nuevo PIN.
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;">
+        Valida uno de los números autorizados de gerencia/administración SNAP DELIVERY para establecer un nuevo PIN:
       </p>
       <form onsubmit="submitRecoverPin(event)">
         <div class="form-group">
-          <label class="form-label">Celular autorizado (9 dígitos)</label>
+          <label class="form-label" for="recoverPhoneInput">Celular autorizado (9 dígitos)</label>
           <input type="tel" id="recoverPhoneInput" class="input" inputmode="numeric" placeholder="Ej. 914331914" required />
         </div>
         <div class="form-group">
-          <label class="form-label">Nuevo PIN (mín. 4 dígitos)</label>
+          <label class="form-label" for="recoverNewPinInput">Nuevo PIN General (mín. 4 dígitos)</label>
           <input type="password" id="recoverNewPinInput" class="input" inputmode="numeric" minlength="4" placeholder="Nuevo PIN" required />
         </div>
-        <div style="display:flex; gap:8px; margin-top:12px;">
+        <div style="display:flex; gap:8px; margin-top:14px;">
           <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('recoverPinModal')">Cancelar</button>
-          <button type="submit" class="btn btn-primary" style="flex:1.4;">Guardar Nuevo PIN</button>
+          <button type="submit" class="btn btn-primary" style="flex:1.4;">Restablecer PIN</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 3. MODAL EDITAR MOTORIZADO (NOMBRE, APELLIDO, WSP, DESCANSO) -->
+  <!-- 3. MODAL EDITAR MOTORIZADO (NOMBRE, APELLIDO, WSP, CUMPLEAÑOS, DESCANSO) -->
   <div id="editDriverModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -1273,6 +1381,10 @@
           <input type="tel" id="editDrvPhone" class="input" inputmode="numeric" placeholder="Ej. 945123456" />
         </div>
         <div class="form-group">
+          <label class="form-label">🎂 Fecha de Cumpleaños (ese día no se cobra diario y tiene día libre)</label>
+          <input type="date" id="editDrvBirthday" class="input" />
+        </div>
+        <div class="form-group">
           <label class="form-label">Días de Descanso Semanal (puedes marcar 1 o varios)</label>
           <div id="editDrvRestDaysGrid" class="rest-days-grid">
             <button type="button" class="rest-day-chip no-rest" data-day="-1" onclick="toggleRestDayChip('editDrvRestDaysGrid', -1)">Sin descanso (7d)</button>
@@ -1284,150 +1396,159 @@
             <button type="button" class="rest-day-chip" data-day="6" onclick="toggleRestDayChip('editDrvRestDaysGrid', 6)">Sábado</button>
             <button type="button" class="rest-day-chip" data-day="0" onclick="toggleRestDayChip('editDrvRestDaysGrid', 0)">Domingo</button>
           </div>
-          <div id="editDrvRestSummary" style="font-size:0.74rem; color:var(--text-muted); font-weight:700; margin-top:6px;"></div>
+          <div id="editDrvRestSummary" style="font-size:0.74rem; color:var(--text-muted); font-weight:700; margin-top:6px;">Descanso seleccionado: Domingo</div>
         </div>
-        <div id="editDrvStatusBox" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div style="font-size:0.78rem; color:var(--text-main);" id="editDrvStatusLabel">Estado: Activo (suma diario)</div>
-          <button type="button" id="btnToggleDriverActive" class="btn btn-warning-soft btn-sm" onclick="toggleDriverDepartureFromEdit()">🚪 Marcar Salida (Se fue)</button>
-        </div>
-        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:14px;">
-          <button type="button" class="btn btn-danger-soft" onclick="confirmDeleteDriver()">🗑️ Eliminar</button>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-light" onclick="closeModal('editDriverModal')">Cancelar</button>
-            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+
+        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:10px; margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+          <div id="editDrvStatusLabel" style="font-size:0.76rem; font-weight:800; color:var(--snap-navy);">Estado: Activo (suma comisión diaria)</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" id="btnToggleDriverActive" class="btn btn-warning-soft btn-sm" style="flex:1;" onclick="toggleDriverDepartureFromEdit()">🚪 Marcar Salida (Se fue)</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="confirmDeleteDriver()">🗑️ Eliminar Unidad</button>
           </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('editDriverModal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" style="flex:1.4;">Guardar Cambios</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 4. MODAL REGISTRAR FALTA / MULTA -->
+  <!-- 4. MODAL REGISTRAR FALTA Y MULTA AUTOMÁTICA -->
   <div id="absenceModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:1.05rem; font-weight:900;">⚠️ Registrar Falta y Multa</h3>
+    <div class="modal-box" style="max-width:420px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:1.05rem; font-weight:900;">⚠️ Registrar Falta sin Aviso</h3>
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('absenceModal')">✕</button>
       </div>
       <form onsubmit="saveAbsenceFine(event)">
         <input type="hidden" id="absDrvId" />
-        <p id="absDrvTitle" style="font-weight:800; color:var(--snap-blue); margin-bottom:10px;"></p>
+        <p id="absDrvTitle" style="font-weight:900; color:var(--snap-blue); margin-bottom:10px;"></p>
         <div class="form-group">
-          <label class="form-label">Fecha de la falta</label>
+          <label class="form-label" for="absDate">Fecha de la falta</label>
           <input type="date" id="absDate" class="input" onchange="updateAbsencePreview()" required />
         </div>
-        <div id="absFinePreviewBox" style="background:var(--danger-bg); border:1px solid #FECACA; border-radius:12px; padding:11px; margin-bottom:12px; font-size:0.84rem; color:#991B1B; font-weight:800;">
+        <div id="absFinePreviewBox" style="background:var(--danger-bg); color:var(--danger); border:1px solid #FECACA; border-radius:12px; padding:10px; font-size:0.84rem; font-weight:900; margin-bottom:10px;">
           Multa calculada: S/ 30.00
         </div>
         <div class="form-group">
-          <label class="form-label">Observación (opcional)</label>
-          <input type="text" id="absNote" class="input" placeholder="Ej. No asistió al turno sin aviso" />
+          <label class="form-label" for="absNote">Observación (opcional)</label>
+          <input type="text" id="absNote" class="input" placeholder="Ej. No se presentó al turno sin avisar" />
         </div>
         <div style="display:flex; gap:8px; margin-top:14px;">
           <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('absenceModal')">Cancelar</button>
-          <button type="submit" class="btn btn-danger-soft" style="flex:1.4; font-weight:900;">Aplicar Multa</button>
+          <button type="submit" class="btn btn-danger-soft" style="flex:1.4; font-weight:900;">⚠️ Aplicar Multa</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 5. MODAL COMISIÓN DE RESTAURANTE EDITABLE -->
+  <!-- 5. MODAL COMISIÓN DE RESTAURANTE -->
   <div id="restCommModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:1.05rem; font-weight:900;">🍽️ Agregar Comisión de Restaurante</h3>
+    <div class="modal-box" style="max-width:420px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:1.05rem; font-weight:900;">🍽️ Comisión de Restaurante</h3>
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('restCommModal')">✕</button>
       </div>
       <form onsubmit="saveRestComm(event)">
         <input type="hidden" id="rcDrvId" />
-        <p id="rcDrvTitle" style="font-weight:800; color:var(--snap-blue); margin-bottom:10px;"></p>
+        <p id="rcDrvTitle" style="font-weight:900; color:var(--snap-blue); margin-bottom:10px;"></p>
         <div class="form-group">
-          <label class="form-label">Monto de comisión cobrada por el motorizado (S/)</label>
-          <input type="number" id="rcAmount" class="input" step="0.10" min="0.50" placeholder="Ej. 12.00" required />
+          <label class="form-label" for="rcRestaurant">Nombre del Restaurante / Comercio</label>
+          <input type="text" id="rcRestaurant" class="input" placeholder="Ej. Pollería El Fogón" required />
         </div>
-        <div class="form-group">
-          <label class="form-label">Nombre del Restaurante / Comercio</label>
-          <input type="text" id="rcRestaurant" class="input" placeholder="Ej. Pollería El Sabrosón" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Fecha</label>
-          <input type="date" id="rcDate" class="input" required />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="form-group">
+            <label class="form-label" for="rcAmount">Monto comisión (S/)</label>
+            <input type="number" id="rcAmount" class="input" step="0.50" min="0.50" placeholder="Ej. 5.00" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="rcDate">Fecha</label>
+            <input type="date" id="rcDate" class="input" required />
+          </div>
         </div>
         <div style="display:flex; gap:8px; margin-top:14px;">
           <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('restCommModal')">Cancelar</button>
-          <button type="submit" class="btn btn-primary" style="flex:1.4;">Sumar a Deuda</button>
+          <button type="submit" class="btn btn-primary" style="flex:1.4;">Sumar Comisión</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 6. MODAL LIQUIDAR / ABONAR DEUDA PREVIO PAGO -->
+  <!-- 6. MODAL LIQUIDAR / ABONAR CUENTA -->
   <div id="settleModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:1.05rem; font-weight:900;">💰 Liquidar o Registrar Abono</h3>
+    <div class="modal-box" style="max-width:420px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:1.05rem; font-weight:900;">💰 Liquidar, Abonar o Adelanto</h3>
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('settleModal')">✕</button>
       </div>
       <form onsubmit="saveSettlement(event)">
         <input type="hidden" id="settleDrvId" />
-        <p id="settleDrvTitle" style="font-weight:800; color:var(--snap-navy); margin-bottom:4px;"></p>
-        <p id="settleCurrentDebtText" style="font-size:0.9rem; font-weight:900; color:#DC2626; margin-bottom:12px;"></p>
-
+        <p id="settleDrvTitle" style="font-weight:900; color:var(--snap-blue); margin-bottom:4px;"></p>
+        <p id="settleCurrentDebtText" style="font-size:0.86rem; font-weight:800; color:#DC2626; margin-bottom:12px;"></p>
         <div class="form-group">
-          <label class="form-label">Tipo de operación</label>
+          <label class="form-label" for="settleType">Tipo de pago</label>
           <select id="settleType" class="select" onchange="toggleSettleAmountField()">
-            <option value="full">Liquidar deuda completa (dejar en S/ 0.00)</option>
-            <option value="partial">Registrar abono parcial</option>
+            <option value="full">Liquidación Total (Dejar en S/ 0.00)</option>
+            <option value="partial">Abono / Pago con Adelanto (Monto personalizado)</option>
+            <option value="advance">Adelanto / Saldo a Favor</option>
           </select>
         </div>
-
         <div id="settlePartialBox" class="form-group hidden">
-          <label class="form-label">Monto abonado (S/)</label>
-          <input type="number" id="settlePartialAmount" class="input" step="0.10" min="0.50" placeholder="Ej. 20.00" />
+          <label class="form-label" for="settlePartialAmount">Monto recibido (S/)</label>
+          <input type="number" id="settlePartialAmount" class="input" step="0.50" min="0.50" placeholder="Ej. 20.00" oninput="updateSettlePreview()" />
+          <div id="settlePreviewHint" style="font-size:0.75rem; font-weight:800; color:var(--snap-blue-dark); margin-top:6px;"></div>
         </div>
-
         <div class="form-group">
-          <label class="form-label">Método de pago recibido</label>
+          <label class="form-label" for="settleMethod">Medio de pago</label>
           <select id="settleMethod" class="select">
-            <option value="Yape (914 331 914)">Yape (914 331 914)</option>
-            <option value="Plin (914 331 914)">Plin (914 331 914)</option>
-            <option value="Efectivo en Base">Efectivo en Base</option>
+            <option value="Yape">Yape (914 331 914)</option>
+            <option value="Plin">Plin (914 331 914)</option>
+            <option value="Efectivo">Efectivo en Central</option>
           </select>
         </div>
-
         <div style="display:flex; gap:8px; margin-top:14px;">
           <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('settleModal')">Cancelar</button>
-          <button type="submit" class="btn btn-success-soft" style="flex:1.4; font-weight:900;">Confirmar Pago</button>
+          <button type="submit" class="btn btn-whatsapp" style="flex:1.4;">✅ Registrar Pago</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 7. MODAL HISTORIAL Y EDICIÓN DE MOVIMIENTOS (ADMIN) -->
+  <!-- 7. MODAL HISTORIAL DE MOVIMIENTOS (ADMIN) -->
   <div id="historyModal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:560px;">
+    <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 id="historyModalTitle" style="font-size:1.05rem; font-weight:900;">📜 Historial de Cuenta</h3>
+        <h3 id="historyModalTitle" style="font-size:1.02rem; font-weight:900;">📜 Movimientos</h3>
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('historyModal')">✕</button>
       </div>
-      <div id="historyModalList" class="tx-list"></div>
+      <div id="historyModalList" class="tx-list" style="max-height:62vh; overflow-y:auto;"></div>
+      <div style="margin-top:14px; text-align:right;">
+        <button type="button" class="btn btn-primary" onclick="closeModal('historyModal')">Cerrar</button>
+      </div>
     </div>
   </div>
 
-  <!-- 8. MODAL AGREGAR MOTORIZADO -->
+  <!-- 8. MODAL AGREGAR NUEVO MOTORIZADO -->
   <div id="addDriverModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:1.05rem; font-weight:900;">🛵 Nuevo Motorizado</h3>
+        <h3 style="font-size:1.05rem; font-weight:900;">🛵 Agregar Nuevo Motorizado</h3>
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('addDriverModal')">✕</button>
       </div>
       <form onsubmit="saveNewDriver(event)">
         <div class="form-group">
           <label class="form-label">Nombre y Apellido</label>
-          <input type="text" id="newDrvName" class="input" placeholder="Ej. Carlos Quispe" required />
+          <input type="text" id="newDrvName" class="input" placeholder="Ej. Carlos Huamán" required />
         </div>
         <div class="form-group">
           <label class="form-label">Celular WhatsApp (opcional)</label>
           <input type="tel" id="newDrvPhone" class="input" inputmode="numeric" placeholder="Ej. 945987654" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">🎂 Fecha de Cumpleaños (ese día no se cobra diario y tiene día libre)</label>
+          <input type="date" id="newDrvBirthday" class="input" />
         </div>
         <div class="form-group">
           <label class="form-label">Días de Descanso Semanal (puedes marcar 1 o varios)</label>
@@ -1455,28 +1576,28 @@
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:1.05rem; font-weight:900;">⚙️ Tarifas, Mensaje Flota y PIN</h3>
+        <h3 style="font-size:1.05rem; font-weight:900;">⚙️ Tarifas, Sub-Admins y PIN</h3>
         <button type="button" class="btn btn-light btn-sm" onclick="closeModal('settingsModal')">✕</button>
       </div>
       <form onsubmit="saveSettings(event)">
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="form-group">
-            <label class="form-label">Tarifa Diaria (S/)</label>
+            <label class="form-label">Comisión Diaria (S/)</label>
             <input type="number" id="cfgDailyFee" class="input" step="0.50" min="0" required />
           </div>
           <div class="form-group">
-            <label class="form-label">Multa Lun–Jue (S/)</label>
+            <label class="form-label">Falta Lun–Jue (S/)</label>
             <input type="number" id="cfgFineWeekday" class="input" step="1" min="0" required />
           </div>
-          <div class="form-group" style="grid-column: span 2;">
-            <label class="form-label">Multa Vie–Dom (S/)</label>
+          <div class="form-group">
+            <label class="form-label">Falta Vie–Dom (S/)</label>
             <input type="number" id="cfgFineWeekend" class="input" step="1" min="0" required />
           </div>
           <div class="form-group">
             <label class="form-label">Tardanza Mín (S/)</label>
             <input type="number" id="cfgTardanzaMin" class="input" step="0.50" min="1" required />
           </div>
-          <div class="form-group">
+          <div class="form-group" style="grid-column: span 2;">
             <label class="form-label">Tardanza Máx (S/)</label>
             <input type="number" id="cfgTardanzaMax" class="input" step="0.50" min="1" required />
           </div>
@@ -1502,7 +1623,7 @@
         </div>
 
         <hr style="border:none; border-top:1px solid var(--border-soft); margin:12px 0;" />
-        <div style="font-size:0.82rem; font-weight:900; color:var(--snap-navy); margin-bottom:8px;">🔐 Cambiar PIN de Administración (dejar vacío para mantener actual)</div>
+        <div style="font-size:0.82rem; font-weight:900; color:var(--snap-navy); margin-bottom:8px;">🔐 Cambiar PIN Admin General (dejar vacío para mantener actual)</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="form-group">
             <label class="form-label">Nuevo PIN</label>
@@ -1511,6 +1632,46 @@
           <div class="form-group">
             <label class="form-label">Confirmar Nuevo PIN</label>
             <input type="password" id="cfgNewPin2" class="input" inputmode="numeric" minlength="4" placeholder="Repetir PIN" />
+          </div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border-soft); margin:12px 0;" />
+        <div style="font-size:0.84rem; font-weight:900; color:var(--snap-navy); margin-bottom:4px;">👥 Sub-Administradores y Permisos</div>
+        <p style="font-size:0.74rem; color:var(--text-muted); margin-bottom:8px;">
+          Tú como <strong>Admin General</strong> tienes acceso total. Configura aquí hasta 2 administradores auxiliares con su propio PIN y elige qué acciones pueden realizar:
+        </p>
+
+        <!-- Sub-Admin 1 -->
+        <div class="perm-card">
+          <div style="font-size:0.8rem; font-weight:900; color:var(--snap-blue); margin-bottom:6px;">🛡️ Administrador Auxiliar 1</div>
+          <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:6px;">
+            <input type="text" id="subAdmin1Name" class="input" style="padding:8px 10px; font-size:0.82rem;" placeholder="Nombre (ej. Geraldine)" />
+            <input type="text" id="subAdmin1Pin" class="input" inputmode="numeric" style="padding:8px 10px; font-size:0.82rem;" placeholder="PIN (ej. 2222)" />
+          </div>
+          <div class="perm-check-grid">
+            <label class="perm-check-item"><input type="checkbox" id="sub1PermTardanza" /> ⏰ Multa Tardanza</label>
+            <label class="perm-check-item"><input type="checkbox" id="sub1PermAbsence" /> ⚠️ Multa Falta</label>
+            <label class="perm-check-item"><input type="checkbox" id="sub1PermRestaurant" /> 🍽️ Com. Restaurante</label>
+            <label class="perm-check-item"><input type="checkbox" id="sub1PermSettle" /> 💰 Liquidar / Abonar</label>
+            <label class="perm-check-item"><input type="checkbox" id="sub1PermEditDriver" /> ✏️ Editar Motorizado</label>
+            <label class="perm-check-item"><input type="checkbox" id="sub1PermDeleteTx" /> 🗑️ Borrar Movimientos</label>
+          </div>
+        </div>
+
+        <!-- Sub-Admin 2 -->
+        <div class="perm-card">
+          <div style="font-size:0.8rem; font-weight:900; color:var(--snap-blue); margin-bottom:6px;">🛡️ Administrador Auxiliar 2</div>
+          <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:6px;">
+            <input type="text" id="subAdmin2Name" class="input" style="padding:8px 10px; font-size:0.82rem;" placeholder="Nombre (ej. Encargado 2)" />
+            <input type="text" id="subAdmin2Pin" class="input" inputmode="numeric" style="padding:8px 10px; font-size:0.82rem;" placeholder="PIN (ej. 3333)" />
+          </div>
+          <div class="perm-check-grid">
+            <label class="perm-check-item"><input type="checkbox" id="sub2PermTardanza" /> ⏰ Multa Tardanza</label>
+            <label class="perm-check-item"><input type="checkbox" id="sub2PermAbsence" /> ⚠️ Multa Falta</label>
+            <label class="perm-check-item"><input type="checkbox" id="sub2PermRestaurant" /> 🍽️ Com. Restaurante</label>
+            <label class="perm-check-item"><input type="checkbox" id="sub2PermSettle" /> 💰 Liquidar / Abonar</label>
+            <label class="perm-check-item"><input type="checkbox" id="sub2PermEditDriver" /> ✏️ Editar Motorizado</label>
+            <label class="perm-check-item"><input type="checkbox" id="sub2PermDeleteTx" /> 🗑️ Borrar Movimientos</label>
           </div>
         </div>
 
@@ -1654,7 +1815,10 @@
           Abre el enlace en Safari → toca el botón <strong>Compartir (⬆️)</strong> en la barra inferior → <strong>"Agregar a inicio"</strong> → <strong>"Agregar"</strong>.
         </div>
       </div>
-      <button type="button" class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="closeModal('installHelpModal')">Entendido</button>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-light" style="flex:1;" onclick="markPwaAsInstalled()">✅ Ya la instalé</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="closeModal('installHelpModal')">Entendido</button>
+      </div>
     </div>
   </div>
 
@@ -1698,6 +1862,78 @@
     </div>
   </div>
 
+  <!-- 16. MODAL ESTADÍSTICAS Y REPORTE MENSUAL DE GANANCIAS -->
+  <div id="monthlyStatsModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div>
+          <h3 style="font-size:1.06rem; font-weight:900; color:var(--snap-navy);">📊 Estadísticas y Ganancias del Mes</h3>
+          <p style="font-size:0.74rem; color:var(--text-muted);">Resumen financiero real calculado desde tus movimientos guardados</p>
+        </div>
+        <button type="button" class="btn btn-light btn-sm" onclick="closeModal('monthlyStatsModal')">✕</button>
+      </div>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label" for="statsMonthSelector">Selecciona el mes a analizar</label>
+        <select id="statsMonthSelector" class="select" onchange="renderMonthlyStatsContent()"></select>
+      </div>
+
+      <!-- KPIs Principales del Mes -->
+      <div class="stats-kpi-grid">
+        <div class="stats-mini-card" style="background:#ECFDF5; border-color:#A7F3D0;">
+          <div class="stats-mini-label" style="color:#065F46;">💵 COBRADO EN EL MES (CAJA)</div>
+          <div class="stats-mini-value" id="statsMonthCollected" style="color:var(--success);">S/ 0.00</div>
+          <div class="stats-mini-sub" id="statsMonthMethods">Yape: S/ 0 • Plin: S/ 0 • Efec: S/ 0</div>
+        </div>
+        <div class="stats-mini-card" style="background:#EFF6FF; border-color:#BFDBFE;">
+          <div class="stats-mini-label" style="color:#1E40AF;">📈 FACTURADO / GENERADO</div>
+          <div class="stats-mini-value" id="statsMonthGenerated" style="color:var(--snap-blue);">S/ 0.00</div>
+          <div class="stats-mini-sub" id="statsMonthWorkDays">0 días cobrados • 0 descansos</div>
+        </div>
+        <div class="stats-mini-card" style="background:#FEF2F2; border-color:#FECACA;">
+          <div class="stats-mini-label" style="color:#991B1B;">⏳ PENDIENTE DEL MES</div>
+          <div class="stats-mini-value" id="statsMonthPending" style="color:#DC2626;">S/ 0.00</div>
+          <div class="stats-mini-sub" id="statsMonthCollectionRate">Efectividad de cobro: 0%</div>
+        </div>
+        <div class="stats-mini-card">
+          <div class="stats-mini-label">🛵 PROMEDIO POR UNIDAD ACTIVA</div>
+          <div class="stats-mini-value" id="statsMonthAvgDriver">S/ 0.00</div>
+          <div class="stats-mini-sub" id="statsMonthActiveCount">Sobre 0 motorizados con actividad</div>
+        </div>
+      </div>
+
+      <!-- Desglose por Concepto de Ganancia -->
+      <div style="background:#F8FAFC; border:1px solid #DCE7F7; border-radius:16px; padding:12px; margin-bottom:12px;">
+        <div style="font-size:0.82rem; font-weight:900; color:var(--snap-navy); margin-bottom:10px;">
+          🧾 Desglose de Ingresos Generados por Concepto
+        </div>
+        <div id="statsCategoryBreakdown"></div>
+      </div>
+
+      <!-- Rendimiento por Motorizado en el Mes -->
+      <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:0.82rem; font-weight:900; color:var(--snap-navy);">📋 Detalle por Motorizado en el Mes</span>
+          <span style="font-size:0.7rem; font-weight:700; color:var(--text-muted);">Generado / Pagado</span>
+        </div>
+        <div id="statsDriverBreakdownList" style="display:flex; flex-direction:column; gap:6px; max-height:210px; overflow-y:auto;"></div>
+      </div>
+
+      <!-- Botones de Exportación y Cierre -->
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-whatsapp btn-sm" style="flex:1.2;" onclick="copyMonthlyWhatsAppReport()">
+          📲 Copiar Cierre Mensual WSP
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="exportMonthlyCsvReport()">
+          📥 Exportar Excel (.csv)
+        </button>
+        <button type="button" class="btn btn-light btn-sm" onclick="closeModal('monthlyStatsModal')">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST DE MENSAJES -->
   <div id="toastBox" class="toast hidden" role="status" aria-live="polite"></div>
 
@@ -1708,6 +1944,8 @@
     const STORAGE_KEY = 'snap_delivery_control_v9';
     const CUSTOM_FB_KEY = 'snap_delivery_custom_firebase_v2';
     const LAST_SELECTED_DRV_KEY = 'snap_last_selected_driver_id';
+    const PWA_INSTALLED_FLAG_KEY = 'snap_pwa_installed_flag_v1';
+    const ADMIN_SENDER_PHONE = '914331914';
     const AUTHORIZED_RECOVERY_PHONES = ['914331914', '914331212', '945543600'];
     const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
@@ -1751,6 +1989,7 @@
     let memoryFallbackStorage = {};
     let appState = null;
     let isAdminUnlocked = false;
+    let activeAdminSession = null;
     let failedPinAttempts = 0;
     let lockoutUntil = 0;
     let lockoutInterval = null;
@@ -1776,24 +2015,100 @@
       }
     }
 
-    function getTimeOfDayGreeting() {
-      const hour = new Date().getHours();
-      if (hour >= 5 && hour < 12) return '¡Buenos días';
-      if (hour >= 12 && hour < 19) return '¡Buenas tardes';
-      return '¡Buenas noches';
+    function isAppInstalledOnDevice() {
+      try {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) return true;
+      } catch (e) {}
+      return safeGetStorage(PWA_INSTALLED_FLAG_KEY) === '1';
     }
 
-    function updateMotivationCard(selectedDriver) {
-      const titleEl = document.getElementById('motivationGreetingTitle');
-      const quoteEl = document.getElementById('motivationQuoteText');
-      if (!titleEl || !quoteEl) return;
-
-      const timeGreeting = getTimeOfDayGreeting();
-      if (selectedDriver && selectedDriver.name) {
-        const firstName = String(selectedDriver.name).trim().split(/\s+/)[0];
-        titleEl.textContent = `${timeGreeting}, ${firstName}! Gracias por tu entrega y compromiso 🛵`;
+    function updateInstallButtonVisibility() {
+      const btn = document.getElementById('btnInstallPwaHeader');
+      if (!btn) return;
+      if (isAppInstalledOnDevice()) {
+        btn.classList.add('hidden');
+        document.documentElement.classList.add('pwa-installed-mode');
       } else {
-        titleEl.textContent = `${timeGreeting}! Gracias por tu entrega y compromiso 🛵`;
+        btn.classList.remove('hidden');
+      }
+    }
+
+    function markPwaAsInstalled() {
+      safeSetStorage(PWA_INSTALLED_FLAG_KEY, '1');
+      updateInstallButtonVisibility();
+      closeModal('installHelpModal');
+      showToast('✅ App marcada como instalada en este equipo');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtonVisibility();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      safeSetStorage(PWA_INSTALLED_FLAG_KEY, '1');
+      deferredInstallPrompt = null;
+      updateInstallButtonVisibility();
+    });
+
+    function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then((choice) => {
+          if (choice && choice.outcome === 'accepted') {
+            safeSetStorage(PWA_INSTALLED_FLAG_KEY, '1');
+            updateInstallButtonVisibility();
+          }
+          deferredInstallPrompt = null;
+        }).catch(() => {});
+      } else {
+        openModal('installHelpModal');
+      }
+    }
+
+    function setupPwaManifest() {
+      try {
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (!manifestLink) return;
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#006AFE"/><path d="M224 176 C236 122 332 122 346 176" stroke="#01F9C7" stroke-width="26" stroke-linecap="round" fill="none"/><path d="M188 172 H356 C374 172 384 185 381 202 L364 316 C361 332 348 342 332 342 H152 C140 342 132 333 134 322 C136 312 144 306 154 306 H186 L189 290 H148 C136 290 128 281 130 270 C132 260 140 254 150 254 H182 L185 238 H142 C130 238 122 229 124 218 C126 208 134 202 144 202 H178 L181 190 H158 C147 190 140 183 142 174 C144 169 149 172 156 172 H188 Z" fill="#01F9C7"/></svg>`;
+        const iconDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifestObj = {
+          name: 'SNAP DELIVERY - Control de Comisiones',
+          short_name: 'SNAP Comisiones',
+          start_url: window.location.href.split('#')[0],
+          display: 'standalone',
+          background_color: '#082046',
+          theme_color: '#006AFE',
+          icons: [
+            { src: iconDataUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconDataUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        manifestLink.href = URL.createObjectURL(blob);
+      } catch (e) {}
+    }
+
+    function updateMotivationCard(drv) {
+      const greetingEl = document.getElementById('motivationGreetingTitle');
+      const quoteEl = document.getElementById('motivationQuoteText');
+      if (!greetingEl || !quoteEl) return;
+
+      const hour = new Date().getHours();
+      let timeSalute = '¡Buenas noches';
+      if (hour >= 5 && hour < 12) timeSalute = '¡Buenos días';
+      else if (hour >= 12 && hour < 19) timeSalute = '¡Buenas tardes';
+
+      if (drv && drv.name) {
+        if (isDriverBirthdayOnDate(drv, getTodayISO())) {
+          greetingEl.textContent = `🎂 ¡Feliz Cumpleaños, ${drv.name}! Hoy tienes tu día libre.`;
+        } else {
+          greetingEl.textContent = `${timeSalute}, ${drv.name}! Gracias por tu compromiso.`;
+        }
+      } else {
+        greetingEl.textContent = `${timeSalute}! Gracias por tu entrega y compromiso.`;
       }
 
       const customQuote = appState && appState.settings && String(appState.settings.welcomeQuote || '').trim();
@@ -1809,53 +2124,6 @@
       const quoteEl = document.getElementById('motivationQuoteText');
       if (quoteEl) {
         quoteEl.textContent = MOTIVATIONAL_QUOTES[currentQuoteIndex];
-      }
-      showToast('✨ ¡Gracias por dar lo mejor en cada ruta!');
-    }
-
-    /* =====================================================================
-       CONFIGURACIÓN PWA INSTALABLE (MANIFEST DINÁMICO + ICONO)
-       ===================================================================== */
-    function setupPwaManifest() {
-      try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#01F9C7"/><path d="M224 176 C236 122 332 122 346 176" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" fill="none"/><path d="M188 172 H356 C374 172 384 185 381 202 L364 316 C361 332 348 342 332 342 H152 C140 342 132 333 134 322 C136 312 144 306 154 306 H186 L189 290 H148 C136 290 128 281 130 270 C132 260 140 254 150 254 H182 L185 238 H142 C130 238 122 229 124 218 C126 208 134 202 144 202 H178 L181 190 H158 C147 190 140 183 142 174 C144 169 149 172 156 172 H188 Z" fill="#FFFFFF"/></svg>`;
-        const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-        const manifestObj = {
-          name: 'SNAP DELIVERY - Control de Comisiones',
-          short_name: 'SNAP Comisiones',
-          description: 'Control de comisiones diarias, descansos y liquidaciones de SNAP DELIVERY Huaraz',
-          start_url: window.location.href.split('#')[0],
-          display: 'standalone',
-          background_color: '#082046',
-          theme_color: '#006AFE',
-          orientation: 'portrait',
-          icons: [
-            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(blob);
-        const linkEl = document.getElementById('pwaManifestLink');
-        if (linkEl) linkEl.href = manifestUrl;
-      } catch (e) {}
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById('btnInstallPwaHeader');
-      if (btn) btn.classList.remove('hidden');
-    });
-
-    function triggerPwaInstall() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        deferredInstallPrompt.userChoice.then(() => {
-          deferredInstallPrompt = null;
-        }).catch(() => {});
-      } else {
-        openModal('installHelpModal');
       }
     }
 
@@ -1944,6 +2212,23 @@
       return getDriverRestDaysList(drv).includes(Number(dayOfWeek));
     }
 
+    function isDriverBirthdayOnDate(drv, isoDateStr) {
+      if (!drv || !drv.birthday || !isoDateStr) return false;
+      const bParts = String(drv.birthday).split('-');
+      const dParts = String(isoDateStr).split('-');
+      if (bParts.length < 3 || dParts.length < 3) return false;
+      return bParts[1] === dParts[1] && bParts[2] === dParts[2];
+    }
+
+    function formatBirthdayDisplay(isoBirthday) {
+      if (!isoBirthday) return '';
+      const parts = String(isoBirthday).split('-');
+      if (parts.length < 3) return '';
+      const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
+      const mIdx = Math.max(0, Math.min(11, Number(parts[1]) - 1));
+      return `${parts[2]} ${months[mIdx]}`;
+    }
+
     function formatDriverRestDaysLabel(drv, prefix = '') {
       const days = getDriverRestDaysList(drv);
       if (days.length === 0) {
@@ -2023,6 +2308,7 @@
           code: String(index + 1).padStart(2, '0'),
           name: name,
           phone: '',
+          birthday: '',
           restDay: restDay,
           restDays: [restDay],
           active: true,
@@ -2051,6 +2337,34 @@
           logoUrl: '',
           welcomeQuote: '',
           adminPin: '1234',
+          subAdmins: [
+            {
+              id: 'sub1',
+              name: 'Administrador 2',
+              pin: '',
+              permissions: {
+                tardanza: true,
+                absence: true,
+                restaurant: true,
+                settle: false,
+                editDriver: false,
+                deleteTx: false
+              }
+            },
+            {
+              id: 'sub2',
+              name: 'Administrador 3',
+              pin: '',
+              permissions: {
+                tardanza: true,
+                absence: true,
+                restaurant: true,
+                settle: false,
+                editDriver: false,
+                deleteTx: false
+              }
+            }
+          ],
           startDate: yesterday,
           publishedUrl: 'https://vladimirarandabarreto.github.io/snap-comisiones/'
         },
@@ -2058,6 +2372,34 @@
         updatedAt: 0,
         drivers: drivers
       };
+    }
+
+    function normalizeSubAdmins(settingsObj) {
+      const defaults = createDefaultState().settings.subAdmins;
+      if (!Array.isArray(settingsObj.subAdmins)) {
+        settingsObj.subAdmins = defaults;
+        return;
+      }
+      for (let i = 0; i < 2; i++) {
+        if (!settingsObj.subAdmins[i]) {
+          settingsObj.subAdmins[i] = defaults[i];
+        } else {
+          settingsObj.subAdmins[i].id = i === 0 ? 'sub1' : 'sub2';
+          settingsObj.subAdmins[i].name = String(settingsObj.subAdmins[i].name || defaults[i].name);
+          settingsObj.subAdmins[i].pin = String(settingsObj.subAdmins[i].pin || '');
+          settingsObj.subAdmins[i].permissions = Object.assign(
+            {},
+            defaults[i].permissions,
+            settingsObj.subAdmins[i].permissions || {}
+          );
+        }
+      }
+    }
+
+    function hasAdminPermission(permKey) {
+      if (!isAdminUnlocked || !activeAdminSession) return false;
+      if (activeAdminSession.role === 'master') return true;
+      return Boolean(activeAdminSession.permissions && activeAdminSession.permissions[permKey]);
     }
 
     function loadState() {
@@ -2092,9 +2434,11 @@
       if (typeof loaded.settings.tardanzaMax === 'undefined') {
         loaded.settings.tardanzaMax = 10;
       }
+      normalizeSubAdmins(loaded.settings);
       loaded.drivers.forEach((drv) => {
         if (typeof drv.active === 'undefined') drv.active = true;
         if (typeof drv.endDate === 'undefined') drv.endDate = '';
+        if (typeof drv.birthday === 'undefined') drv.birthday = '';
         if (!Array.isArray(drv.transactions)) drv.transactions = [];
         drv.restDays = getDriverRestDaysList(drv);
         drv.restDay = drv.restDays.length > 0 ? drv.restDays[0] : -1;
@@ -2145,16 +2489,31 @@
           if (drv.active === false) return;
           if (!Array.isArray(drv.transactions)) drv.transactions = [];
           const alreadyHasDate = drv.transactions.some(
-            (tx) => tx.date === cursor && (tx.type === 'daily' || tx.type === 'rest')
+            (tx) => tx.date === cursor && (tx.type === 'daily' || tx.type === 'rest' || tx.type === 'birthday')
           );
           if (!alreadyHasDate) {
+            const isBday = isDriverBirthdayOnDate(drv, cursor);
             const isRestDay = isDriverRestingOnDay(drv, dayOfWeek);
+            let txType = 'daily';
+            let txTitle = 'Comisión diaria de operación';
+            let txAmt = dailyFee;
+
+            if (isBday) {
+              txType = 'birthday';
+              txTitle = '🎂 Día libre por cumpleaños';
+              txAmt = 0;
+            } else if (isRestDay) {
+              txType = 'rest';
+              txTitle = 'Día de descanso semanal';
+              txAmt = 0;
+            }
+
             drv.transactions.push({
               id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
               date: cursor,
-              type: isRestDay ? 'rest' : 'daily',
-              title: isRestDay ? 'Día de descanso semanal' : 'Comisión diaria de operación',
-              amount: isRestDay ? 0 : dailyFee
+              type: txType,
+              title: txTitle,
+              amount: txAmt
             });
           }
         });
@@ -2173,7 +2532,9 @@
       if (!drv || !appState) return;
       const startISO = (appState.settings && appState.settings.startDate) || addDaysISO(getTodayISO(), -1);
       const today = getTodayISO();
-      const manualTxs = (drv.transactions || []).filter((tx) => tx.type !== 'daily' && tx.type !== 'rest');
+      const manualTxs = (drv.transactions || []).filter(
+        (tx) => tx.type !== 'daily' && tx.type !== 'rest' && tx.type !== 'birthday'
+      );
       const rebuiltAuto = [];
       let cursor = startISO;
       let safety = 0;
@@ -2181,14 +2542,29 @@
 
       while (cursor <= limitDate && safety < 180) {
         const dayOfWeek = parseLocalDate(cursor).getDay();
+        const isBday = isDriverBirthdayOnDate(drv, cursor);
         const isRestDay = isDriverRestingOnDay(drv, dayOfWeek);
         const dailyFee = Number(appState.settings.dailyFee || 7);
+
+        let txType = 'daily';
+        let txTitle = 'Comisión diaria de operación';
+        let txAmt = dailyFee;
+        if (isBday) {
+          txType = 'birthday';
+          txTitle = '🎂 Día libre por cumpleaños';
+          txAmt = 0;
+        } else if (isRestDay) {
+          txType = 'rest';
+          txTitle = 'Día de descanso semanal';
+          txAmt = 0;
+        }
+
         rebuiltAuto.push({
           id: 'tx_auto_' + drv.id + '_' + cursor.replace(/-/g, ''),
           date: cursor,
-          type: isRestDay ? 'rest' : 'daily',
-          title: isRestDay ? 'Día de descanso semanal' : 'Comisión diaria de operación',
-          amount: isRestDay ? 0 : dailyFee
+          type: txType,
+          title: txTitle,
+          amount: txAmt
         });
         cursor = addDaysISO(cursor, 1);
         safety++;
@@ -2224,8 +2600,10 @@
           totalCharges += amt;
         }
       });
-      const balance = Math.max(0, Number((totalCharges - totalPayments).toFixed(2)));
-      return { totalCharges, totalPayments, balance };
+      const net = Number((totalCharges - totalPayments).toFixed(2));
+      const balance = net > 0 ? net : 0;
+      const credit = net < 0 ? Math.abs(net) : 0;
+      return { totalCharges, totalPayments, balance, credit, net };
     }
 
     /* =====================================================================
@@ -2321,11 +2699,12 @@
       }
 
       filtered.forEach((drv) => {
-        const { balance } = computeDriverStats(drv);
+        const { balance, credit } = computeDriverStats(drv);
         const opt = document.createElement('option');
         opt.value = drv.id;
         const retiredTag = drv.active === false ? ' [Retirado]' : '';
-        opt.textContent = `#${drv.code} • ${drv.name}${retiredTag} (${formatMoney(balance)})`;
+        const statusMoney = credit > 0 ? `💳 A favor: ${formatMoney(credit)}` : formatMoney(balance);
+        opt.textContent = `#${drv.code} • ${drv.name}${retiredTag} (${statusMoney})`;
         selector.appendChild(opt);
       });
 
@@ -2357,33 +2736,38 @@
 
       updateMotivationCard(drv);
 
-      if (!drv) {
-        detailBox.innerHTML = '<div class="balance-box">Selecciona un motorizado para visualizar su cuenta.</div>';
-        historyBox.innerHTML = '';
-        return;
-      }
-
-      const { totalCharges, totalPayments, balance } = computeDriverStats(drv);
+      const { totalCharges, totalPayments, balance, credit } = computeDriverStats(drv);
       const restLabel = formatDriverRestDaysLabel(drv, 'Todos los ');
+      const bdayLabel = drv.birthday ? formatBirthdayDisplay(drv.birthday) : 'No registrado';
+      const isBdayToday = isDriverBirthdayOnDate(drv, getTodayISO());
       const statusBadge = drv.active === false
         ? `<span class="tag" style="background:#FEE2E2; color:#991B1B;">🚪 Retirado (${drv.endDate || 'Baja'})</span>`
-        : `<span class="tag" style="background:#DCFCE7; color:#15803D;">✅ Activo en Flota</span>`;
+        : (isBdayToday
+          ? `<span class="tag" style="background:#FEF3C7; color:#92400E;">🎂 ¡Hoy es su cumpleaños! (Día libre)</span>`
+          : `<span class="tag" style="background:#DCFCE7; color:#15803D;">✅ Activo en Flota</span>`);
+
+      const balanceHeaderLabel = credit > 0 ? '💳 SALDO A FAVOR DISPONIBLE' : 'SALDO PENDIENTE ACTUAL';
+      const balanceMainValue = credit > 0 ? `+${formatMoney(credit)}` : formatMoney(balance);
+      const balanceSubInfo = credit > 0
+        ? `Se descuenta automáticamente de tus próximos días • Acumulado: <strong>${formatMoney(totalCharges)}</strong> • Pagado: <strong style="color:var(--success);">${formatMoney(totalPayments)}</strong>`
+        : `Total acumulado: <strong>${formatMoney(totalCharges)}</strong> • Abonado: <strong style="color:var(--success);">${formatMoney(totalPayments)}</strong>`;
 
       detailBox.innerHTML = `
-        <div class="balance-box">
+        <div class="balance-box" style="${credit > 0 ? 'background:linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border-color:#6EE7B7;' : ''}">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:0.78rem; font-weight:800; color:var(--snap-navy);">SALDO PENDIENTE ACTUAL</span>
+            <span style="font-size:0.78rem; font-weight:800; color:${credit > 0 ? '#065F46' : 'var(--snap-navy)'};">${balanceHeaderLabel}</span>
             ${statusBadge}
           </div>
-          <div class="balance-amount ${balance === 0 ? 'zero' : ''}">${formatMoney(balance)}</div>
+          <div class="balance-amount ${(balance === 0 || credit > 0) ? 'zero' : ''}">${balanceMainValue}</div>
           <div style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">
-            Total acumulado: <strong>${formatMoney(totalCharges)}</strong> • Abonado: <strong style="color:var(--success);">${formatMoney(totalPayments)}</strong>
+            ${balanceSubInfo}
           </div>
         </div>
         <div class="info-box">
           <div style="font-size:0.84rem; font-weight:900; color:var(--snap-navy);">📋 Condiciones de Unidad #${escapeHtml(drv.code)}</div>
           <div style="font-size:0.8rem; color:var(--text-muted);">
             • <strong>Descanso semanal:</strong> ${escapeHtml(restLabel)}<br/>
+            • <strong>🎂 Cumpleaños (día libre sin cobro):</strong> ${escapeHtml(bdayLabel)}<br/>
             • <strong>Comisión diaria:</strong> ${formatMoney(appState.settings.dailyFee)} por día laborado<br/>
             • <strong>Tardanza:</strong> ${formatMoney(appState.settings.tardanzaMin || 5)} a ${formatMoney(appState.settings.tardanzaMax || 10)}<br/>
             • <strong>Falta sin aviso:</strong> ${formatMoney(appState.settings.fineWeekday)} (Lun–Jue) / ${formatMoney(appState.settings.fineWeekend)} (Vie–Dom)
@@ -2406,6 +2790,10 @@
           amtClass = 'tx-minus';
           sign = '-';
           badgeHtml = '<span class="tag" style="background:#DCFCE7; color:#15803D; font-size:0.68rem;">✅ Pago</span>';
+        } else if (tx.type === 'birthday') {
+          amtClass = 'tx-zero';
+          sign = '';
+          badgeHtml = '<span class="tag" style="background:#FEF3C7; color:#92400E; font-size:0.68rem;">🎂 Cumpleaños Libre</span>';
         } else if (tx.type === 'rest' || amt === 0) {
           amtClass = 'tx-zero';
           sign = '';
@@ -2432,17 +2820,22 @@
 
     function renderAdminDashboard() {
       let totalDebt = 0;
+      let totalCredit = 0;
       let totalCollected = 0;
       let activeCount = 0;
 
       appState.drivers.forEach((drv) => {
-        const { totalPayments, balance } = computeDriverStats(drv);
+        const { totalPayments, balance, credit } = computeDriverStats(drv);
         totalDebt += balance;
+        totalCredit += credit;
         totalCollected += totalPayments;
         if (drv.active !== false) activeCount++;
       });
 
-      document.getElementById('kpiTotalDebt').textContent = formatMoney(totalDebt);
+      const debtEl = document.getElementById('kpiTotalDebt');
+      debtEl.innerHTML = totalCredit > 0
+        ? `${formatMoney(totalDebt)} <div style="font-size:0.7rem; font-weight:800; color:var(--success); margin-top:2px;">💳 A favor flota: ${formatMoney(totalCredit)}</div>`
+        : formatMoney(totalDebt);
       document.getElementById('kpiTotalCollected').textContent = formatMoney(totalCollected);
       document.getElementById('kpiActiveDrivers').textContent = `${activeCount} / ${appState.drivers.length}`;
       document.getElementById('kpiCurrentDate').textContent = formatDisplayDate(getTodayISO());
@@ -2451,6 +2844,29 @@
       if (startLabel) {
         startLabel.textContent = (appState.settings && appState.settings.startDate) || '--';
       }
+
+      const roleBadge = document.getElementById('adminSessionRoleBadge');
+      const isMaster = activeAdminSession && activeAdminSession.role === 'master';
+      if (roleBadge && activeAdminSession) {
+        if (isMaster) {
+          roleBadge.textContent = '👑 Admin General • Libertad Plena';
+          roleBadge.style.background = '#DCFCE7';
+          roleBadge.style.color = '#15803D';
+        } else {
+          roleBadge.textContent = `🛡️ ${activeAdminSession.name} • Permisos Asignados`;
+          roleBadge.style.background = '#E0F2FE';
+          roleBadge.style.color = '#0369A1';
+        }
+      }
+
+      const btnStartDate = document.getElementById('btnToolbarStartDate');
+      const btnMonthlyStats = document.getElementById('btnToolbarMonthlyStats');
+      const btnAddDriver = document.getElementById('btnToolbarAddDriver');
+      const btnSettings = document.getElementById('btnToolbarSettings');
+      if (btnStartDate) btnStartDate.classList.toggle('hidden', !isMaster);
+      if (btnMonthlyStats) btnMonthlyStats.classList.toggle('hidden', !isMaster);
+      if (btnAddDriver) btnAddDriver.classList.toggle('hidden', !isMaster);
+      if (btnSettings) btnSettings.classList.toggle('hidden', !isMaster);
 
       filterAdminDrivers();
     }
@@ -2461,11 +2877,12 @@
       const debtFilter = document.getElementById('adminDebtFilter').value;
 
       const filtered = appState.drivers.filter((drv) => {
-        const { balance } = computeDriverStats(drv);
+        const { balance, credit } = computeDriverStats(drv);
         const matchesQuery = !query || `#${drv.code} ${drv.name} ${drv.phone || ''}`.toLowerCase().includes(query);
         if (!matchesQuery) return false;
         if (debtFilter === 'debt') return balance > 0;
-        if (debtFilter === 'clear') return balance === 0;
+        if (debtFilter === 'credit') return credit > 0;
+        if (debtFilter === 'clear') return balance === 0 && credit === 0;
         if (debtFilter === 'retired') return drv.active === false;
         return true;
       });
@@ -2476,12 +2893,24 @@
       }
 
       grid.innerHTML = filtered.map((drv) => {
-        const { balance } = computeDriverStats(drv);
+        const { balance, credit } = computeDriverStats(drv);
         const restName = formatDriverRestDaysLabel(drv, 'Descanso: ');
+        const bdayStr = drv.birthday ? `• 🎂 ${formatBirthdayDisplay(drv.birthday)}` : '';
+        const isBdayToday = isDriverBirthdayOnDate(drv, getTodayISO());
         const retiredPill = drv.active === false
           ? `<span class="tag" style="background:#FEE2E2; color:#991B1B; font-size:0.68rem;">Retirado</span>`
-          : '';
+          : (isBdayToday ? `<span class="tag" style="background:#FEF3C7; color:#92400E; font-size:0.68rem;">🎂 Cumpleaños Hoy</span>` : '');
         const phoneText = drv.phone ? `• 📱 ${escapeHtml(drv.phone)}` : '';
+
+        const canTardanza = hasAdminPermission('tardanza');
+        const canAbsence = hasAdminPermission('absence');
+        const canRestaurant = hasAdminPermission('restaurant');
+        const canSettle = hasAdminPermission('settle');
+        const canEditDriver = hasAdminPermission('editDriver');
+
+        const pillLabel = credit > 0 ? 'A FAVOR' : 'SALDO';
+        const pillAmount = credit > 0 ? `+${formatMoney(credit)}` : formatMoney(balance);
+        const pillClass = credit > 0 ? 'clear' : (balance > 0 ? 'has-debt' : 'clear');
 
         return `
           <div class="driver-card" style="${drv.active === false ? 'opacity:0.84; background:#FAFAFA;' : ''}">
@@ -2490,27 +2919,172 @@
                 <div class="driver-name">#${escapeHtml(drv.code)} • ${escapeHtml(drv.name)} ${retiredPill}</div>
                 <div class="driver-meta">
                   <span>🛌 ${escapeHtml(restName)}</span>
+                  <span>${bdayStr}</span>
                   <span>${phoneText}</span>
                 </div>
               </div>
               <div class="driver-debt-pill">
-                <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">SALDO</div>
-                <div class="driver-debt-num ${balance > 0 ? 'has-debt' : 'clear'}">${formatMoney(balance)}</div>
+                <div style="font-size:0.68rem; font-weight:800; color:${credit > 0 ? 'var(--success)' : 'var(--text-muted)'};">${pillLabel}</div>
+                <div class="driver-debt-num ${pillClass}">${pillAmount}</div>
               </div>
             </div>
 
             <div class="driver-actions-grid">
-              <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendDriverAccountWhatsApp('${drv.id}')">📲 WSP Cuenta</button>
-              <button type="button" class="btn btn-amber-soft btn-sm" onclick="openTardanzaModal('${drv.id}')">⏰ Tardanza</button>
-              <button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('${drv.id}')">⚠️ Falta</button>
-              <button type="button" class="btn btn-light btn-sm" onclick="openRestCommModal('${drv.id}')">🍽️ Rest.</button>
-              <button type="button" class="btn btn-success-soft btn-sm" onclick="openSettleModal('${drv.id}')">💰 Liquidar</button>
+              ${canSettle ? `<button type="button" class="btn btn-whatsapp btn-sm" onclick="openSettleModal('${drv.id}')">${balance > 0 ? '💰 Liquidar' : '💳 Adelanto'}</button>` : ''}
+              ${canTardanza ? `<button type="button" class="btn btn-amber-soft btn-sm" onclick="openTardanzaModal('${drv.id}')">⏰ Tardanza</button>` : ''}
+              ${canAbsence ? `<button type="button" class="btn btn-danger-soft btn-sm" onclick="openAbsenceModal('${drv.id}')">⚠️ Falta</button>` : ''}
+              ${canRestaurant ? `<button type="button" class="btn btn-light btn-sm" onclick="openRestCommModal('${drv.id}')">🍽️ Com. Rest.</button>` : ''}
+              ${canEditDriver ? `<button type="button" class="btn btn-light btn-sm" onclick="openEditDriverModal('${drv.id}')">✏️ Editar</button>` : ''}
               <button type="button" class="btn btn-light btn-sm" onclick="openHistoryModal('${drv.id}')">📜 Movs.</button>
-              <button type="button" class="btn btn-light btn-sm" style="grid-column: span 2;" onclick="openEditDriverModal('${drv.id}')">✏️ Editar / Eliminar</button>
+              <button type="button" class="btn btn-primary btn-sm" style="grid-column: span 2;" onclick="sendDriverAccountWhatsApp('${drv.id}')">📲 WSP Cuenta</button>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    /* LIQUIDAR / ABONAR / SALDO A FAVOR */
+    function openSettleModal(drvId) {
+      if (!hasAdminPermission('settle')) {
+        showToast('No tienes permiso para liquidar o registrar abonos.', 'error');
+        return;
+      }
+      const drv = appState.drivers.find((d) => d.id === drvId);
+      if (!drv) return;
+      const { balance, credit } = computeDriverStats(drv);
+      document.getElementById('settleDrvId').value = drv.id;
+      document.getElementById('settleDrvTitle').textContent = `Unidad #${drv.code} • ${drv.name}`;
+
+      const statusTextEl = document.getElementById('settleCurrentDebtText');
+      const typeSelect = document.getElementById('settleType');
+      if (balance > 0) {
+        statusTextEl.textContent = `Deuda pendiente actual: ${formatMoney(balance)}`;
+        statusTextEl.style.color = '#DC2626';
+        typeSelect.innerHTML = `
+          <option value="full">Liquidación Total (${formatMoney(balance)} → S/ 0.00)</option>
+          <option value="partial">Abono / Pago con Adelanto a Favor</option>
+        `;
+        typeSelect.value = 'full';
+      } else if (credit > 0) {
+        statusTextEl.textContent = `💳 Saldo a favor actual: +${formatMoney(credit)} (Al día)`;
+        statusTextEl.style.color = 'var(--success)';
+        typeSelect.innerHTML = `
+          <option value="advance">Sumar más Adelanto / Saldo a Favor</option>
+        `;
+        typeSelect.value = 'advance';
+      } else {
+        statusTextEl.textContent = `Saldo actual: S/ 0.00 (Al día)`;
+        statusTextEl.style.color = 'var(--success)';
+        typeSelect.innerHTML = `
+          <option value="advance">Registrar Adelanto / Saldo a Favor</option>
+        `;
+        typeSelect.value = 'advance';
+      }
+
+      document.getElementById('settlePartialAmount').value = '';
+      toggleSettleAmountField();
+      openModal('settleModal');
+    }
+
+    function toggleSettleAmountField() {
+      const type = document.getElementById('settleType').value;
+      const box = document.getElementById('settlePartialBox');
+      if (type === 'partial' || type === 'advance') {
+        box.classList.remove('hidden');
+        updateSettlePreview();
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function updateSettlePreview() {
+      const hintEl = document.getElementById('settlePreviewHint');
+      if (!hintEl) return;
+      const drvId = document.getElementById('settleDrvId').value;
+      const drv = appState.drivers.find((d) => d.id === drvId);
+      if (!drv) return;
+      const { balance, credit } = computeDriverStats(drv);
+      const entered = Number(document.getElementById('settlePartialAmount').value || 0);
+      if (entered <= 0) {
+        hintEl.textContent = balance > 0
+          ? `Si paga más de ${formatMoney(balance)}, la diferencia quedará como saldo a favor.`
+          : 'El monto ingresado quedará como saldo a favor para descontar sus próximos días.';
+        hintEl.style.color = 'var(--text-muted)';
+        return;
+      }
+
+      if (balance > 0) {
+        if (entered > balance) {
+          const extra = Number((entered - balance).toFixed(2));
+          hintEl.textContent = `💳 Cubre deuda (${formatMoney(balance)}) y queda +${formatMoney(extra)} de Saldo a Favor.`;
+          hintEl.style.color = 'var(--success)';
+        } else if (entered === balance) {
+          hintEl.textContent = `✅ Liquidación exacta: la cuenta quedará en S/ 0.00.`;
+          hintEl.style.color = 'var(--success)';
+        } else {
+          const rem = Number((balance - entered).toFixed(2));
+          hintEl.textContent = `⏳ Abono parcial: quedará un saldo pendiente de ${formatMoney(rem)}.`;
+          hintEl.style.color = '#B45309';
+        }
+      } else {
+        const totalFav = Number((credit + entered).toFixed(2));
+        hintEl.textContent = `💳 Nuevo Saldo a Favor total: +${formatMoney(totalFav)} para sus siguientes días.`;
+        hintEl.style.color = 'var(--success)';
+      }
+    }
+
+    function saveSettlement(e) {
+      e.preventDefault();
+      if (!hasAdminPermission('settle')) return;
+      const drvId = document.getElementById('settleDrvId').value;
+      const drv = appState.drivers.find((d) => d.id === drvId);
+      if (!drv) return;
+
+      const { balance, credit } = computeDriverStats(drv);
+      const type = document.getElementById('settleType').value;
+      const method = document.getElementById('settleMethod').value;
+      const byLabel = activeAdminSession ? ` • Por: ${activeAdminSession.name}` : '';
+      let payAmount = balance;
+
+      if (type === 'partial' || type === 'advance') {
+        payAmount = Number(document.getElementById('settlePartialAmount').value || 0);
+        if (payAmount <= 0) {
+          showToast('Ingresa un monto válido mayor a S/ 0.00.', 'error');
+          return;
+        }
+      } else if (balance <= 0) {
+        showToast('Este motorizado no tiene deuda pendiente. Usa la opción de adelanto.', 'error');
+        return;
+      }
+
+      let txTitle = 'Liquidación total de cuenta';
+      let toastMsg = `💰 Pago de ${formatMoney(payAmount)} registrado para ${drv.name}`;
+
+      if (balance > 0 && payAmount > balance) {
+        const newCredit = Number((payAmount - balance).toFixed(2));
+        txTitle = `Pago total + Adelanto a favor (+${formatMoney(newCredit)})`;
+        toastMsg = `💳 Pago de ${formatMoney(payAmount)} registrado. Queda +${formatMoney(newCredit)} a favor.`;
+      } else if (balance === 0) {
+        const totalCredit = Number((credit + payAmount).toFixed(2));
+        txTitle = 'Adelanto / Saldo a favor';
+        toastMsg = `💳 Adelanto de ${formatMoney(payAmount)} registrado (A favor: +${formatMoney(totalCredit)}).`;
+      } else if (payAmount < balance) {
+        txTitle = 'Abono parcial de cuenta';
+      }
+
+      drv.transactions.push({
+        id: 'tx_pay_' + Date.now(),
+        date: getTodayISO(),
+        type: 'payment',
+        title: txTitle,
+        amount: Number(payAmount.toFixed(2)),
+        note: method + byLabel
+      });
+
+      saveState(true);
+      closeModal('settleModal');
+      renderAll();
+      showToast(toastMsg);
     }
 
     /* =====================================================================
@@ -2581,32 +3155,65 @@
         return;
       }
       const entered = String(document.getElementById('adminPinInput').value || '').trim();
-      const expected = String((appState.settings && appState.settings.adminPin) || '1234').trim();
+      const expectedMaster = String((appState.settings && appState.settings.adminPin) || '1234').trim();
 
-      if (entered === expected) {
+      if (entered === expectedMaster) {
         failedPinAttempts = 0;
         isAdminUnlocked = true;
+        activeAdminSession = {
+          role: 'master',
+          name: 'Admin General',
+          permissions: {
+            tardanza: true,
+            absence: true,
+            restaurant: true,
+            settle: true,
+            editDriver: true,
+            deleteTx: true
+          }
+        };
         closeModal('pinModal');
         switchRole('admin');
-        showToast('🔓 Sesión administrativa desbloqueada');
-      } else {
-        failedPinAttempts++;
-        document.getElementById('adminPinInput').value = '';
-        if (failedPinAttempts >= 5) {
-          lockoutUntil = Date.now() + 30000;
-          failedPinAttempts = 0;
-          updateLockoutUI();
-          if (!lockoutInterval) {
-            lockoutInterval = setInterval(updateLockoutUI, 1000);
-          }
-        } else {
-          showToast(`❌ PIN incorrecto (Intento ${failedPinAttempts}/5)`, 'error');
+        showToast('👑 Sesión de Admin General desbloqueada');
+        return;
+      }
+
+      normalizeSubAdmins(appState.settings);
+      const matchedSub = (appState.settings.subAdmins || []).find(
+        (sub) => String(sub.pin || '').trim().length >= 4 && String(sub.pin || '').trim() === entered
+      );
+
+      if (matchedSub) {
+        failedPinAttempts = 0;
+        isAdminUnlocked = true;
+        activeAdminSession = {
+          role: 'sub',
+          name: matchedSub.name || 'Administrador Auxiliar',
+          permissions: Object.assign({}, matchedSub.permissions)
+        };
+        closeModal('pinModal');
+        switchRole('admin');
+        showToast(`🛡️ Bienvenido, ${activeAdminSession.name}`);
+        return;
+      }
+
+      failedPinAttempts++;
+      document.getElementById('adminPinInput').value = '';
+      if (failedPinAttempts >= 5) {
+        lockoutUntil = Date.now() + 30000;
+        failedPinAttempts = 0;
+        updateLockoutUI();
+        if (!lockoutInterval) {
+          lockoutInterval = setInterval(updateLockoutUI, 1000);
         }
+      } else {
+        showToast(`❌ PIN incorrecto (Intento ${failedPinAttempts}/5)`, 'error');
       }
     }
 
     function lockAdmin() {
       isAdminUnlocked = false;
+      activeAdminSession = null;
       switchRole('driver');
       showToast('🔒 Sesión de administración cerrada');
     }
@@ -2634,19 +3241,36 @@
       saveState(true);
       closeModal('recoverPinModal');
       isAdminUnlocked = true;
+      activeAdminSession = {
+        role: 'master',
+        name: 'Admin General',
+        permissions: {
+          tardanza: true,
+          absence: true,
+          restaurant: true,
+          settle: true,
+          editDriver: true,
+          deleteTx: true
+        }
+      };
       switchRole('admin');
-      showToast('✅ Nuevo PIN guardado y acceso concedido');
+      showToast('✅ Nuevo PIN General guardado y acceso concedido');
     }
 
     /* =====================================================================
        OPERACIONES DE FLOTA (EDITAR, AGREGAR, TARDANZA, FALTA, REST., LIQUIDAR)
        ===================================================================== */
     function openEditDriverModal(drvId) {
+      if (!hasAdminPermission('editDriver')) {
+        showToast('No tienes permiso para editar datos de motorizados.', 'error');
+        return;
+      }
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
       document.getElementById('editDrvId').value = drv.id;
       document.getElementById('editDrvName').value = drv.name;
       document.getElementById('editDrvPhone').value = drv.phone || '';
+      document.getElementById('editDrvBirthday').value = drv.birthday || '';
       setRestDaysGridValues('editDrvRestDaysGrid', getDriverRestDaysList(drv), 'editDrvRestSummary');
 
       const statusLabel = document.getElementById('editDrvStatusLabel');
@@ -2665,20 +3289,24 @@
 
     function saveEditDriver(e) {
       e.preventDefault();
+      if (!hasAdminPermission('editDriver')) return;
       const drvId = document.getElementById('editDrvId').value;
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
 
       const oldRestKey = JSON.stringify(getDriverRestDaysList(drv).sort());
+      const oldBirthday = String(drv.birthday || '');
       const newRestDays = getRestDaysFromGrid('editDrvRestDaysGrid');
       const newRestKey = JSON.stringify([...newRestDays].sort());
+      const newBirthday = String(document.getElementById('editDrvBirthday').value || '').trim();
 
       drv.name = String(document.getElementById('editDrvName').value || '').trim();
       drv.phone = String(document.getElementById('editDrvPhone').value || '').trim();
+      drv.birthday = newBirthday;
       drv.restDays = newRestDays;
       drv.restDay = newRestDays.length > 0 ? newRestDays[0] : -1;
 
-      if (oldRestKey !== newRestKey) {
+      if (oldRestKey !== newRestKey || oldBirthday !== newBirthday) {
         rebuildDriverAutoCharges(drv);
       }
 
@@ -2689,6 +3317,10 @@
     }
 
     function toggleDriverDepartureFromEdit() {
+      if (!activeAdminSession || activeAdminSession.role !== 'master') {
+        showToast('Solo el Admin General puede dar de baja o reactivar unidades.', 'error');
+        return;
+      }
       const drvId = document.getElementById('editDrvId').value;
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
@@ -2709,6 +3341,10 @@
     }
 
     function confirmDeleteDriver() {
+      if (!activeAdminSession || activeAdminSession.role !== 'master') {
+        showToast('Solo el Admin General puede eliminar motorizados.', 'error');
+        return;
+      }
       const drvId = document.getElementById('editDrvId').value;
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
@@ -2729,8 +3365,13 @@
 
     function saveNewDriver(e) {
       e.preventDefault();
+      if (!activeAdminSession || activeAdminSession.role !== 'master') {
+        showToast('Solo el Admin General puede agregar nuevos motorizados.', 'error');
+        return;
+      }
       const name = String(document.getElementById('newDrvName').value || '').trim();
       const phone = String(document.getElementById('newDrvPhone').value || '').trim();
+      const birthday = String(document.getElementById('newDrvBirthday').value || '').trim();
       const restDays = getRestDaysFromGrid('newDrvRestDaysGrid');
       if (!name) return;
 
@@ -2739,6 +3380,7 @@
         code: String(appState.drivers.length + 1).padStart(2, '0'),
         name,
         phone,
+        birthday,
         restDay: restDays.length > 0 ? restDays[0] : -1,
         restDays: restDays,
         active: true,
@@ -2753,6 +3395,7 @@
 
       document.getElementById('newDrvName').value = '';
       document.getElementById('newDrvPhone').value = '';
+      document.getElementById('newDrvBirthday').value = '';
       setRestDaysGridValues('newDrvRestDaysGrid', [0], 'newDrvRestSummary');
       closeModal('addDriverModal');
       renderAll();
@@ -2761,6 +3404,10 @@
 
     /* MULTA POR TARDANZA SELECCIONABLE (S/ 5.00 A S/ 10.00) */
     function openTardanzaModal(drvId) {
+      if (!hasAdminPermission('tardanza')) {
+        showToast('No tienes permiso para aplicar multas por tardanza.', 'error');
+        return;
+      }
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
       const minAmt = Number((appState.settings && appState.settings.tardanzaMin) || 5);
@@ -2810,6 +3457,7 @@
 
     function saveTardanzaFine(e) {
       e.preventDefault();
+      if (!hasAdminPermission('tardanza')) return;
       const drvId = document.getElementById('tardDrvId').value;
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
@@ -2823,13 +3471,16 @@
         return;
       }
 
+      const byLabel = activeAdminSession ? `Por: ${activeAdminSession.name}` : '';
+      const fullNote = [note, byLabel].filter(Boolean).join(' • ');
+
       drv.transactions.push({
         id: 'tx_tard_' + Date.now(),
         date: dateISO,
         type: 'tardanza',
         title: 'Multa por tardanza',
         amount: amount,
-        note: note
+        note: fullNote
       });
 
       saveState(true);
@@ -2840,6 +3491,10 @@
 
     /* FALTA Y MULTA */
     function openAbsenceModal(drvId) {
+      if (!hasAdminPermission('absence')) {
+        showToast('No tienes permiso para aplicar multas por falta.', 'error');
+        return;
+      }
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
       document.getElementById('absDrvId').value = drv.id;
@@ -2861,6 +3516,7 @@
 
     function saveAbsenceFine(e) {
       e.preventDefault();
+      if (!hasAdminPermission('absence')) return;
       const drvId = document.getElementById('absDrvId').value;
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
@@ -2870,6 +3526,8 @@
       const dow = parseLocalDate(dateISO).getDay();
       const isWeekend = dow === 5 || dow === 6 || dow === 0;
       const fine = isWeekend ? Number(appState.settings.fineWeekend || 50) : Number(appState.settings.fineWeekday || 30);
+      const byLabel = activeAdminSession ? `Por: ${activeAdminSession.name}` : '';
+      const fullNote = [note, byLabel].filter(Boolean).join(' • ');
 
       drv.transactions.push({
         id: 'tx_fine_' + Date.now(),
@@ -2877,7 +3535,7 @@
         type: 'fine',
         title: `Multa por falta (${isWeekend ? 'Vie–Dom' : 'Lun–Jue'})`,
         amount: fine,
-        note: note
+        note: fullNote
       });
 
       saveState(true);
@@ -2888,6 +3546,10 @@
 
     /* COMISIÓN DE RESTAURANTE */
     function openRestCommModal(drvId) {
+      if (!hasAdminPermission('restaurant')) {
+        showToast('No tienes permiso para agregar comisiones de restaurante.', 'error');
+        return;
+      }
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
       document.getElementById('rcDrvId').value = drv.id;
@@ -2900,6 +3562,7 @@
 
     function saveRestComm(e) {
       e.preventDefault();
+      if (!hasAdminPermission('restaurant')) return;
       const drvId = document.getElementById('rcDrvId').value;
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
@@ -2909,83 +3572,21 @@
       const dateISO = document.getElementById('rcDate').value || getTodayISO();
 
       if (amount <= 0 || !restaurant) return;
+      const byLabel = activeAdminSession ? `Por: ${activeAdminSession.name}` : '';
 
       drv.transactions.push({
         id: 'tx_rest_' + Date.now(),
         date: dateISO,
         type: 'restaurant',
         title: `Comisión Restaurante: ${restaurant}`,
-        amount: amount
+        amount: amount,
+        note: byLabel
       });
 
       saveState(true);
       closeModal('restCommModal');
       renderAll();
       showToast(`🍽️ Comisión de ${formatMoney(amount)} sumada a ${drv.name}`);
-    }
-
-    /* LIQUIDAR / ABONAR */
-    function openSettleModal(drvId) {
-      const drv = appState.drivers.find((d) => d.id === drvId);
-      if (!drv) return;
-      const { balance } = computeDriverStats(drv);
-      document.getElementById('settleDrvId').value = drv.id;
-      document.getElementById('settleDrvTitle').textContent = `Unidad #${drv.code} • ${drv.name}`;
-      document.getElementById('settleCurrentDebtText').textContent = `Deuda actual: ${formatMoney(balance)}`;
-      document.getElementById('settleType').value = 'full';
-      document.getElementById('settlePartialAmount').value = '';
-      toggleSettleAmountField();
-      openModal('settleModal');
-    }
-
-    function toggleSettleAmountField() {
-      const type = document.getElementById('settleType').value;
-      const box = document.getElementById('settlePartialBox');
-      if (type === 'partial') {
-        box.classList.remove('hidden');
-      } else {
-        box.classList.add('hidden');
-      }
-    }
-
-    function saveSettlement(e) {
-      e.preventDefault();
-      const drvId = document.getElementById('settleDrvId').value;
-      const drv = appState.drivers.find((d) => d.id === drvId);
-      if (!drv) return;
-
-      const { balance } = computeDriverStats(drv);
-      if (balance <= 0) {
-        showToast('Este motorizado ya tiene saldo S/ 0.00.');
-        closeModal('settleModal');
-        return;
-      }
-
-      const type = document.getElementById('settleType').value;
-      const method = document.getElementById('settleMethod').value;
-      let payAmount = balance;
-
-      if (type === 'partial') {
-        payAmount = Number(document.getElementById('settlePartialAmount').value || 0);
-        if (payAmount <= 0 || payAmount > balance) {
-          showToast('Ingresa un abono válido menor o igual a la deuda.', 'error');
-          return;
-        }
-      }
-
-      drv.transactions.push({
-        id: 'tx_pay_' + Date.now(),
-        date: getTodayISO(),
-        type: 'payment',
-        title: type === 'full' ? 'Liquidación total de cuenta' : 'Abono parcial de cuenta',
-        amount: Number(payAmount.toFixed(2)),
-        note: method
-      });
-
-      saveState(true);
-      closeModal('settleModal');
-      renderAll();
-      showToast(`💰 Pago de ${formatMoney(payAmount)} registrado para ${drv.name}`);
     }
 
     /* HISTORIAL EN MODAL ADMIN */
@@ -2995,6 +3596,7 @@
       document.getElementById('historyModalTitle').textContent = `📜 Movimientos • #${drv.code} ${drv.name}`;
       const listEl = document.getElementById('historyModalList');
       const sorted = [...(drv.transactions || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const canDeleteTx = hasAdminPermission('deleteTx');
 
       if (sorted.length === 0) {
         listEl.innerHTML = '<div style="font-size:0.84rem; color:var(--text-muted); padding:12px;">No hay movimientos registrados.</div>';
@@ -3012,7 +3614,7 @@
                 <span class="tx-amount ${isPay ? 'tx-minus' : (amt === 0 ? 'tx-zero' : 'tx-plus')}">
                   ${isPay ? '-' : (amt > 0 ? '+' : '')}${formatMoney(amt)}
                 </span>
-                <button type="button" class="btn btn-danger-soft btn-sm" style="min-height:30px; padding:4px 8px;" onclick="deleteTransaction('${drv.id}', '${tx.id}')" title="Eliminar movimiento">✕</button>
+                ${canDeleteTx ? `<button type="button" class="btn btn-danger-soft btn-sm" style="min-height:30px; padding:4px 8px;" onclick="deleteTransaction('${drv.id}', '${tx.id}')" title="Eliminar movimiento">✕</button>` : ''}
               </div>
             </div>
           `;
@@ -3022,6 +3624,10 @@
     }
 
     function deleteTransaction(drvId, txId) {
+      if (!hasAdminPermission('deleteTx')) {
+        showToast('No tienes permiso para eliminar movimientos.', 'error');
+        return;
+      }
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
       drv.transactions = (drv.transactions || []).filter((t) => t.id !== txId);
@@ -3035,7 +3641,12 @@
        CONFIGURACIÓN, COPIADO WHATSAPP, EXPORTACIÓN Y RESPALDOS
        ===================================================================== */
     function openSettingsModal() {
+      if (!activeAdminSession || activeAdminSession.role !== 'master') {
+        showToast('Solo el Admin General puede modificar la configuración y permisos.', 'error');
+        return;
+      }
       const s = appState.settings;
+      normalizeSubAdmins(s);
       document.getElementById('cfgDailyFee').value = s.dailyFee ?? 7;
       document.getElementById('cfgFineWeekday').value = s.fineWeekday ?? 30;
       document.getElementById('cfgFineWeekend').value = s.fineWeekend ?? 50;
@@ -3047,11 +3658,33 @@
       document.getElementById('cfgLogoUrl').value = s.logoUrl || '';
       document.getElementById('cfgNewPin1').value = '';
       document.getElementById('cfgNewPin2').value = '';
+
+      const sub1 = s.subAdmins[0];
+      document.getElementById('subAdmin1Name').value = sub1.name || '';
+      document.getElementById('subAdmin1Pin').value = sub1.pin || '';
+      document.getElementById('sub1PermTardanza').checked = Boolean(sub1.permissions.tardanza);
+      document.getElementById('sub1PermAbsence').checked = Boolean(sub1.permissions.absence);
+      document.getElementById('sub1PermRestaurant').checked = Boolean(sub1.permissions.restaurant);
+      document.getElementById('sub1PermSettle').checked = Boolean(sub1.permissions.settle);
+      document.getElementById('sub1PermEditDriver').checked = Boolean(sub1.permissions.editDriver);
+      document.getElementById('sub1PermDeleteTx').checked = Boolean(sub1.permissions.deleteTx);
+
+      const sub2 = s.subAdmins[1];
+      document.getElementById('subAdmin2Name').value = sub2.name || '';
+      document.getElementById('subAdmin2Pin').value = sub2.pin || '';
+      document.getElementById('sub2PermTardanza').checked = Boolean(sub2.permissions.tardanza);
+      document.getElementById('sub2PermAbsence').checked = Boolean(sub2.permissions.absence);
+      document.getElementById('sub2PermRestaurant').checked = Boolean(sub2.permissions.restaurant);
+      document.getElementById('sub2PermSettle').checked = Boolean(sub2.permissions.settle);
+      document.getElementById('sub2PermEditDriver').checked = Boolean(sub2.permissions.editDriver);
+      document.getElementById('sub2PermDeleteTx').checked = Boolean(sub2.permissions.deleteTx);
+
       openModal('settingsModal');
     }
 
     function saveSettings(e) {
       e.preventDefault();
+      if (!activeAdminSession || activeAdminSession.role !== 'master') return;
       const pin1 = String(document.getElementById('cfgNewPin1').value || '').trim();
       const pin2 = String(document.getElementById('cfgNewPin2').value || '').trim();
       if (pin1 || pin2) {
@@ -3060,6 +3693,19 @@
           return;
         }
         appState.settings.adminPin = pin1;
+      }
+
+      const sub1Pin = String(document.getElementById('subAdmin1Pin').value || '').trim();
+      const sub2Pin = String(document.getElementById('subAdmin2Pin').value || '').trim();
+      const masterPin = String(appState.settings.adminPin || '1234').trim();
+
+      if ((sub1Pin && sub1Pin.length < 4) || (sub2Pin && sub2Pin.length < 4)) {
+        showToast('❌ El PIN de cada sub-administrador debe tener al menos 4 dígitos.', 'error');
+        return;
+      }
+      if ((sub1Pin && sub1Pin === masterPin) || (sub2Pin && sub2Pin === masterPin) || (sub1Pin && sub2Pin && sub1Pin === sub2Pin)) {
+        showToast('❌ Los PIN de los administradores deben ser diferentes entre sí.', 'error');
+        return;
       }
 
       appState.settings.dailyFee = Number(document.getElementById('cfgDailyFee').value || 7);
@@ -3072,10 +3718,39 @@
       appState.settings.welcomeQuote = String(document.getElementById('cfgWelcomeQuote').value || '').trim();
       appState.settings.logoUrl = String(document.getElementById('cfgLogoUrl').value || '').trim();
 
+      appState.settings.subAdmins = [
+        {
+          id: 'sub1',
+          name: String(document.getElementById('subAdmin1Name').value || 'Administrador 2').trim(),
+          pin: sub1Pin,
+          permissions: {
+            tardanza: document.getElementById('sub1PermTardanza').checked,
+            absence: document.getElementById('sub1PermAbsence').checked,
+            restaurant: document.getElementById('sub1PermRestaurant').checked,
+            settle: document.getElementById('sub1PermSettle').checked,
+            editDriver: document.getElementById('sub1PermEditDriver').checked,
+            deleteTx: document.getElementById('sub1PermDeleteTx').checked
+          }
+        },
+        {
+          id: 'sub2',
+          name: String(document.getElementById('subAdmin2Name').value || 'Administrador 3').trim(),
+          pin: sub2Pin,
+          permissions: {
+            tardanza: document.getElementById('sub2PermTardanza').checked,
+            absence: document.getElementById('sub2PermAbsence').checked,
+            restaurant: document.getElementById('sub2PermRestaurant').checked,
+            settle: document.getElementById('sub2PermSettle').checked,
+            editDriver: document.getElementById('sub2PermEditDriver').checked,
+            deleteTx: document.getElementById('sub2PermDeleteTx').checked
+          }
+        }
+      ];
+
       saveState(true);
       closeModal('settingsModal');
       renderAll();
-      showToast('✅ Configuración guardada y sincronizada');
+      showToast('✅ Configuración, sub-administradores y permisos guardados');
     }
 
     function copyTextToClipboard(text, successMsg) {
@@ -3108,23 +3783,33 @@
       const selector = document.getElementById('driverSelector');
       const drv = appState.drivers.find((d) => d.id === (selector && selector.value));
       const drvLabel = drv ? `#${drv.code} ${drv.name}` : 'Motorizado SNAP';
-      const balanceText = drv ? formatMoney(computeDriverStats(drv).balance) : 'S/ 0.00';
+      let accountLine = '💰 *Mi cuenta total pendiente:* S/ 0.00';
+      if (drv) {
+        const { balance, credit } = computeDriverStats(drv);
+        accountLine = credit > 0
+          ? `💳 *Mi saldo a favor actual:* +${formatMoney(credit)}`
+          : `💰 *Mi cuenta total pendiente:* ${formatMoney(balance)}`;
+      }
       const yapeNum = (appState.settings && appState.settings.yapeNumber) || '914 331 914';
       const yapeHolder = (appState.settings && appState.settings.yapeHolder) || 'GERALDINE AGUILAR OSORIO';
       const msg = encodeURIComponent(
-        `Hola SNAP DELIVERY 👋, soy *${drvLabel}*.\n💰 *Mi cuenta total pendiente:* ${balanceText}\n📲 Adjunto mi captura de pago Yape/Plin al *${yapeNum}* (${yapeHolder}) para liquidar mi comisión.`
+        `Hola Administración SNAP DELIVERY 👋, soy *${drvLabel}*.\n${accountLine}\n📲 Adjunto mi captura de pago Yape/Plin al *${yapeNum}* (${yapeHolder}) para registrar en mi cuenta.`
       );
-      window.open(`https://wa.me/51914331914?text=${msg}`, '_blank');
+      window.open(`https://wa.me/51${ADMIN_SENDER_PHONE}?text=${msg}`, '_blank');
     }
 
     function sendDriverAccountWhatsApp(drvId) {
       const drv = appState.drivers.find((d) => d.id === drvId);
       if (!drv) return;
-      const { totalCharges, totalPayments, balance } = computeDriverStats(drv);
+      const { totalCharges, totalPayments, balance, credit } = computeDriverStats(drv);
       const yapeNum = (appState.settings && appState.settings.yapeNumber) || '914 331 914';
       const yapeHolder = (appState.settings && appState.settings.yapeHolder) || 'GERALDINE AGUILAR OSORIO';
       const restLabel = formatDriverRestDaysLabel(drv);
       const todayLabel = formatDisplayDate(getTodayISO());
+
+      const statusMoneyLine = credit > 0
+        ? `💳 *SALDO A FAVOR DISPONIBLE:* *+${formatMoney(credit)}* _(Se descuenta de tus próximos días)_`
+        : `💰 *SALDO PENDIENTE A PAGAR:* *${formatMoney(balance)}*`;
 
       const rawText =
         `🛵 *ESTADO DE CUENTA • SNAP DELIVERY*\n` +
@@ -3132,17 +3817,18 @@
         `👤 *Unidad:* #${drv.code} ${drv.name}\n` +
         `🛌 *Descanso:* ${restLabel}\n` +
         `📊 *Acumulado:* ${formatMoney(totalCharges)} | *Abonado:* ${formatMoney(totalPayments)}\n` +
-        `💰 *SALDO PENDIENTE A PAGAR:* *${formatMoney(balance)}*\n\n` +
+        `${statusMoneyLine}\n\n` +
         `💳 *Yape / Plin:* ${yapeNum}\n` +
-        `👩‍💼 *Titular:* ${yapeHolder}\n` +
-        `_Envía tu captura por este medio una vez realizado el pago._`;
+        `👩‍💼 *Titular / Administración:* ${yapeHolder} (914 331 914)\n` +
+        `_Envía tu captura al WhatsApp de Administración (914 331 914) una vez realizado el pago._`;
 
       const cleanPhone = String(drv.phone || '').replace(/\D/g, '');
       if (cleanPhone.length >= 9) {
         const fullPhone = cleanPhone.startsWith('51') ? cleanPhone : '51' + cleanPhone;
         window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(rawText)}`, '_blank');
+        showToast(`📲 Abriendo WhatsApp de #${drv.code} ${drv.name} (desde Admin 914 331 914)`);
       } else {
-        copyTextToClipboard(rawText, `📋 Cuenta de #${drv.code} ${drv.name} (${formatMoney(balance)}) copiada. Pégala en su WhatsApp.`);
+        copyTextToClipboard(rawText, `📋 Cuenta de #${drv.code} ${drv.name} copiada. Pégala desde tu WhatsApp Admin (914 331 914).`);
       }
     }
 
@@ -3193,9 +3879,10 @@
       const lines = appState.drivers
         .filter((d) => d.active !== false)
         .map((drv) => {
-          const { balance } = computeDriverStats(drv);
+          const { balance, credit } = computeDriverStats(drv);
           totalDebt += balance;
-          return `• *#${drv.code} ${drv.name}:* ${formatMoney(balance)}`;
+          const amountLabel = credit > 0 ? `💳 A favor +${formatMoney(credit)}` : formatMoney(balance);
+          return `• *#${drv.code} ${drv.name}:* ${amountLabel}`;
         });
 
       const report = `📊 *REPORTE DE COMISIONES • SNAP DELIVERY*\n📅 ${todayLabel}\n\n${lines.join('\n')}\n\n💰 *Total pendiente flota:* ${formatMoney(totalDebt)}\n💳 *Yape/Plin:* ${yapeNum}`;
@@ -3420,6 +4107,379 @@
     }
 
     /* =====================================================================
+       ESTADÍSTICAS Y REPORTE MENSUAL DE GANANCIAS (SOLO LECTURA DE DATOS)
+       ===================================================================== */
+    const MONTH_NAMES_ES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    function formatMonthLabelES(ym) {
+      const parts = String(ym || '').split('-');
+      if (parts.length < 2) return ym;
+      const year = parts[0];
+      const mIdx = Math.max(0, Math.min(11, Number(parts[1]) - 1));
+      return `${MONTH_NAMES_ES[mIdx]} ${year}`;
+    }
+
+    function getAvailableMonthsList() {
+      const monthSet = new Set();
+      const currentMonth = getTodayISO().slice(0, 7);
+      monthSet.add(currentMonth);
+
+      if (appState && Array.isArray(appState.drivers)) {
+        appState.drivers.forEach((drv) => {
+          (drv.transactions || []).forEach((tx) => {
+            if (tx && tx.date && String(tx.date).length >= 7) {
+              monthSet.add(String(tx.date).slice(0, 7));
+            }
+          });
+        });
+      }
+
+      return Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+    }
+
+    function computeMonthlyStats(ym) {
+      let dailyTotal = 0;
+      let dailyDaysCount = 0;
+      let restDaysCount = 0;
+      let birthdayDaysCount = 0;
+      let restaurantTotal = 0;
+      let restaurantCount = 0;
+      let tardanzaTotal = 0;
+      let tardanzaCount = 0;
+      let fineTotal = 0;
+      let fineCount = 0;
+
+      let collectedTotal = 0;
+      let collectedYape = 0;
+      let collectedPlin = 0;
+      let collectedCash = 0;
+
+      const driverRows = [];
+
+      (appState.drivers || []).forEach((drv) => {
+        let dDaily = 0;
+        let dDays = 0;
+        let dRest = 0;
+        let dRestComm = 0;
+        let dTardanza = 0;
+        let dFine = 0;
+        let dCollected = 0;
+
+        (drv.transactions || []).forEach((tx) => {
+          if (!tx || !String(tx.date || '').startsWith(ym)) return;
+          const amt = Number(tx.amount || 0);
+
+          if (tx.type === 'payment') {
+            collectedTotal += amt;
+            dCollected += amt;
+            const noteLower = String(tx.note || '').toLowerCase();
+            if (noteLower.includes('plin')) {
+              collectedPlin += amt;
+            } else if (noteLower.includes('efectivo')) {
+              collectedCash += amt;
+            } else {
+              collectedYape += amt;
+            }
+          } else if (tx.type === 'daily') {
+            dailyTotal += amt;
+            dailyDaysCount++;
+            dDaily += amt;
+            dDays++;
+          } else if (tx.type === 'rest') {
+            restDaysCount++;
+            dRest++;
+          } else if (tx.type === 'birthday') {
+            birthdayDaysCount++;
+            dRest++;
+          } else if (tx.type === 'restaurant') {
+            restaurantTotal += amt;
+            restaurantCount++;
+            dRestComm += amt;
+          } else if (tx.type === 'tardanza') {
+            tardanzaTotal += amt;
+            tardanzaCount++;
+            dTardanza += amt;
+          } else if (tx.type === 'fine') {
+            fineTotal += amt;
+            fineCount++;
+            dFine += amt;
+          } else {
+            dailyTotal += amt;
+            dDaily += amt;
+          }
+        });
+
+        const dGenerated = Number((dDaily + dRestComm + dTardanza + dFine).toFixed(2));
+        const dPendingMonth = Math.max(0, Number((dGenerated - dCollected).toFixed(2)));
+        const overallStats = computeDriverStats(drv);
+
+        driverRows.push({
+          id: drv.id,
+          code: drv.code,
+          name: drv.name,
+          active: drv.active !== false,
+          daysBilled: dDays,
+          daysRest: dRest,
+          dailyAmount: Number(dDaily.toFixed(2)),
+          restCommAmount: Number(dRestComm.toFixed(2)),
+          tardanzaAmount: Number(dTardanza.toFixed(2)),
+          fineAmount: Number(dFine.toFixed(2)),
+          generated: dGenerated,
+          collected: Number(dCollected.toFixed(2)),
+          pendingMonth: dPendingMonth,
+          overallBalance: overallStats.balance,
+          overallCredit: overallStats.credit
+        });
+      });
+
+      const generatedTotal = Number((dailyTotal + restaurantTotal + tardanzaTotal + fineTotal).toFixed(2));
+      collectedTotal = Number(collectedTotal.toFixed(2));
+      const pendingMonthTotal = Math.max(0, Number((generatedTotal - collectedTotal).toFixed(2)));
+      const collectionRate = generatedTotal > 0 ? Math.min(100, Math.round((collectedTotal / generatedTotal) * 100)) : 0;
+      const activeDriversWithActivity = driverRows.filter((r) => r.generated > 0 || r.collected > 0).length;
+      const avgPerDriver = activeDriversWithActivity > 0 ? Number((generatedTotal / activeDriversWithActivity).toFixed(2)) : 0;
+
+      return {
+        ym,
+        monthLabel: formatMonthLabelES(ym),
+        generatedTotal,
+        collectedTotal,
+        pendingMonthTotal,
+        collectionRate,
+        avgPerDriver,
+        activeDriversWithActivity,
+        collectedYape: Number(collectedYape.toFixed(2)),
+        collectedPlin: Number(collectedPlin.toFixed(2)),
+        collectedCash: Number(collectedCash.toFixed(2)),
+        dailyTotal: Number(dailyTotal.toFixed(2)),
+        dailyDaysCount,
+        restDaysCount,
+        birthdayDaysCount,
+        restaurantTotal: Number(restaurantTotal.toFixed(2)),
+        restaurantCount,
+        tardanzaTotal: Number(tardanzaTotal.toFixed(2)),
+        tardanzaCount,
+        fineTotal: Number(fineTotal.toFixed(2)),
+        fineCount,
+        driverRows
+      };
+    }
+
+    function openMonthlyStatsModal() {
+      if (!activeAdminSession || activeAdminSession.role !== 'master') {
+        showToast('Solo el Admin General puede ver las estadísticas mensuales.', 'error');
+        return;
+      }
+      const selector = document.getElementById('statsMonthSelector');
+      const months = getAvailableMonthsList();
+      const prevSelected = selector.value;
+
+      selector.innerHTML = months.map((ym) => (
+        `<option value="${ym}">${formatMonthLabelES(ym)} (${ym})</option>`
+      )).join('');
+
+      if (months.includes(prevSelected)) {
+        selector.value = prevSelected;
+      } else {
+        selector.value = months[0];
+      }
+
+      renderMonthlyStatsContent();
+      openModal('monthlyStatsModal');
+    }
+
+    function renderMonthlyStatsContent() {
+      const selector = document.getElementById('statsMonthSelector');
+      const ym = (selector && selector.value) || getTodayISO().slice(0, 7);
+      const st = computeMonthlyStats(ym);
+
+      document.getElementById('statsMonthCollected').textContent = formatMoney(st.collectedTotal);
+      document.getElementById('statsMonthMethods').textContent =
+        `Yape: S/ ${st.collectedYape.toFixed(0)} • Plin: S/ ${st.collectedPlin.toFixed(0)} • Efec: S/ ${st.collectedCash.toFixed(0)}`;
+
+      document.getElementById('statsMonthGenerated').textContent = formatMoney(st.generatedTotal);
+      document.getElementById('statsMonthWorkDays').textContent =
+        `${st.dailyDaysCount} días cobrados • ${st.restDaysCount + st.birthdayDaysCount} libres`;
+
+      document.getElementById('statsMonthPending').textContent = formatMoney(st.pendingMonthTotal);
+      document.getElementById('statsMonthCollectionRate').textContent =
+        `Efectividad de cobro del mes: ${st.collectionRate}%`;
+
+      document.getElementById('statsMonthAvgDriver').textContent = formatMoney(st.avgPerDriver);
+      document.getElementById('statsMonthActiveCount').textContent =
+        `Sobre ${st.activeDriversWithActivity} unidades con movimiento`;
+
+      const totalGen = st.generatedTotal;
+      const categories = [
+        {
+          label: `🛵 Comisiones Diarias (${st.dailyDaysCount} días)`,
+          amount: st.dailyTotal,
+          color: '#006AFE'
+        },
+        {
+          label: `🍽️ Comisiones Restaurantes (${st.restaurantCount} reg.)`,
+          amount: st.restaurantTotal,
+          color: '#7C3AED'
+        },
+        {
+          label: `⏰ Multas por Tardanza (${st.tardanzaCount} reg.)`,
+          amount: st.tardanzaTotal,
+          color: '#D97706'
+        },
+        {
+          label: `⚠️ Multas por Falta (${st.fineCount} reg.)`,
+          amount: st.fineTotal,
+          color: '#DC2626'
+        }
+      ];
+
+      document.getElementById('statsCategoryBreakdown').innerHTML = categories.map((cat) => {
+        const pct = totalGen > 0 ? Math.round((cat.amount / totalGen) * 100) : 0;
+        return `
+          <div class="stats-bar-row">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; font-weight:800;">
+              <span>${cat.label}</span>
+              <span style="color:${cat.color};">${formatMoney(cat.amount)} (${pct}%)</span>
+            </div>
+            <div class="stats-bar-track">
+              <div class="stats-bar-fill" style="width:${pct}%; background:${cat.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const listEl = document.getElementById('statsDriverBreakdownList');
+      if (st.driverRows.length === 0) {
+        listEl.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted); padding:8px;">Sin registros en este mes.</div>';
+        return;
+      }
+
+      listEl.innerHTML = st.driverRows.map((r) => {
+        const statusPill = r.overallCredit > 0
+          ? `<span class="tag" style="background:#DCFCE7; color:#065F46; font-size:0.65rem;">💳 +${formatMoney(r.overallCredit)} a favor</span>`
+          : (r.pendingMonth === 0 && r.generated > 0
+            ? '<span class="tag" style="background:#DCFCE7; color:#15803D; font-size:0.65rem;">✅ Al día</span>'
+            : (r.collected > 0 && r.pendingMonth > 0
+              ? '<span class="tag" style="background:#FEF3C7; color:#92400E; font-size:0.65rem;">🟡 Parcial</span>'
+              : (r.pendingMonth > 0
+                ? '<span class="tag" style="background:#FEE2E2; color:#991B1B; font-size:0.65rem;">🔴 Pendiente</span>'
+                : '<span class="tag" style="background:#F1F5F9; color:#64748B; font-size:0.65rem;">Sin cargo</span>')));
+
+        return `
+          <div class="stats-driver-row">
+            <div>
+              <div style="font-size:0.82rem; font-weight:900; color:var(--snap-navy);">
+                #${escapeHtml(r.code)} ${escapeHtml(r.name)} ${statusPill}
+              </div>
+              <div style="font-size:0.71rem; color:var(--text-muted); margin-top:2px;">
+                ${r.daysBilled}d cobrados (${formatMoney(r.dailyAmount)}) • Rest: ${formatMoney(r.restCommAmount)} • Multas: ${formatMoney(r.tardanzaAmount + r.fineAmount)}
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-size:0.8rem; font-weight:900; color:var(--snap-blue);">Gen: ${formatMoney(r.generated)}</div>
+              <div style="font-size:0.73rem; font-weight:800; color:var(--success);">Pagó: ${formatMoney(r.collected)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyMonthlyWhatsAppReport() {
+      const selector = document.getElementById('statsMonthSelector');
+      const ym = (selector && selector.value) || getTodayISO().slice(0, 7);
+      const st = computeMonthlyStats(ym);
+
+      const topPendingLines = st.driverRows
+        .filter((r) => r.pendingMonth > 0)
+        .map((r) => `  • #${r.code} ${r.name}: ${formatMoney(r.pendingMonth)}`)
+        .join('\n');
+
+      const report =
+        `📊 *CIERRE Y ESTADÍSTICAS MENSUALES • SNAP DELIVERY*\n` +
+        `🗓️ *Periodo:* ${st.monthLabel} (${st.ym})\n\n` +
+        `💵 *TOTAL COBRADO (EN CAJA):* *${formatMoney(st.collectedTotal)}*\n` +
+        `   • Yape: ${formatMoney(st.collectedYape)} | Plin: ${formatMoney(st.collectedPlin)} | Efectivo: ${formatMoney(st.collectedCash)}\n\n` +
+        `📈 *TOTAL GENERADO / FACTURADO:* *${formatMoney(st.generatedTotal)}*\n` +
+        `   • Comisiones Diarias (${st.dailyDaysCount}d): ${formatMoney(st.dailyTotal)}\n` +
+        `   • Comisiones Restaurantes (${st.restaurantCount}): ${formatMoney(st.restaurantTotal)}\n` +
+        `   • Multas Tardanza (${st.tardanzaCount}): ${formatMoney(st.tardanzaTotal)}\n` +
+        `   • Multas Falta (${st.fineCount}): ${formatMoney(st.fineTotal)}\n\n` +
+        `⏳ *Saldo pendiente del mes:* ${formatMoney(st.pendingMonthTotal)} (Efectividad: ${st.collectionRate}%)\n` +
+        (topPendingLines ? `\n📌 *Pendientes en este mes:*\n${topPendingLines}` : `\n✅ *¡Toda la flota al día en este periodo!*`);
+
+      copyTextToClipboard(report, `📲 Cierre de ${st.monthLabel} copiado para WhatsApp`);
+    }
+
+    function exportMonthlyCsvReport() {
+      const selector = document.getElementById('statsMonthSelector');
+      const ym = (selector && selector.value) || getTodayISO().slice(0, 7);
+      const st = computeMonthlyStats(ym);
+
+      const headers = [
+        'Unidad',
+        'Motorizado',
+        'Estado',
+        'Dias Cobrados',
+        'Dias Libres',
+        'Comision Diaria (S/)',
+        'Comision Restaurantes (S/)',
+        'Multas Tardanza (S/)',
+        'Multas Falta (S/)',
+        'Total Generado Mes (S/)',
+        'Total Pagado Mes (S/)',
+        'Pendiente Mes (S/)',
+        'Saldo Total Acumulado (S/)'
+      ];
+
+      const rows = st.driverRows.map((r) => [
+        `"${r.code}"`,
+        `"${String(r.name || '').replace(/"/g, '""')}"`,
+        `"${r.active ? 'Activo' : 'Retirado'}"`,
+        r.daysBilled,
+        r.daysRest,
+        r.dailyAmount.toFixed(2),
+        r.restCommAmount.toFixed(2),
+        r.tardanzaAmount.toFixed(2),
+        r.fineAmount.toFixed(2),
+        r.generated.toFixed(2),
+        r.collected.toFixed(2),
+        r.pendingMonth.toFixed(2),
+        r.overallBalance.toFixed(2)
+      ]);
+
+      rows.push([
+        '"TOTAL"',
+        `"RESUMEN ${st.monthLabel.toUpperCase()}"`,
+        '""',
+        st.dailyDaysCount,
+        st.restDaysCount + st.birthdayDaysCount,
+        st.dailyTotal.toFixed(2),
+        st.restaurantTotal.toFixed(2),
+        st.tardanzaTotal.toFixed(2),
+        st.fineTotal.toFixed(2),
+        st.generatedTotal.toFixed(2),
+        st.collectedTotal.toFixed(2),
+        st.pendingMonthTotal.toFixed(2),
+        '""'
+      ]);
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SNAP_Reporte_Mensual_${ym}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`📥 Reporte Excel (${st.monthLabel}) descargado`);
+    }
+
+    /* =====================================================================
        MODALES GENÉRICOS Y NOTIFICACIONES TOAST
        ===================================================================== */
     function openModal(id) {
@@ -3459,6 +4519,7 @@
        ARRANQUE DEL SISTEMA
        ===================================================================== */
     window.onload = function () {
+      updateInstallButtonVisibility();
       setupPwaManifest();
       loadState();
       renderAll();
